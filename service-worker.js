@@ -37,7 +37,7 @@ self.addEventListener("activate", event => {
       Promise.all(
 
         keys
-          .filter(key => key !== CACHE_NAME)
+          .filter(key => key.startsWith("market-inmobiliario-") && key !== CACHE_NAME)
           .map(key => caches.delete(key))
 
       )

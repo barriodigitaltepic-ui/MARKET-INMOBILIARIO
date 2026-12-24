@@ -41,6 +41,16 @@ function canonicalOperation(value: unknown): string | null {
   return null;
 }
 
+function parseBudgetAmount(value: string): number | null {
+  const normalized = normalize(value).replace(/,/g, "");
+  const matches = [...normalized.matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0])).filter(Number.isFinite);
+  if (!matches.length) return null;
+  const amount = Math.max(...matches);
+  if (/millones?|mdp|\bmill?\b/.test(normalized)) return amount * 1_000_000;
+  if (/\bmil\b|\bk\b/.test(normalized)) return amount * 1_000;
+  return amount;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     const origin = req.headers.get("origin");
@@ -136,6 +146,7 @@ Deno.serve(async (req: Request) => {
   const wantedTypes = property_types.map(normalize);
   const wantedLocation = normalize(location);
   const wantedOperation = operationFromObjective(objective);
+  const budgetAmount = parseBudgetAmount(budget_text);
 
   const scored = (properties ?? []).map((p: any) => {
     const typeMatch = wantedTypes.includes(normalize(p.property_type));
@@ -150,19 +161,21 @@ Deno.serve(async (req: Request) => {
     const bedroomMatch = bedrooms === null || (p.bedrooms !== null && p.bedrooms >= bedrooms);
     const bathroomMatch = bathrooms === null || (p.bathrooms !== null && p.bathrooms >= bathrooms);
     const levelMatch = levels === null || (p.levels !== null && p.levels >= levels);
+    const budgetMatch = budgetAmount === null || (p.price_amount !== null && Number(p.price_amount) <= budgetAmount);
     let score = 0;
-    if (typeMatch) score += 35;
-    if (locationMatch) score += 30;
-    if (operationMatch) score += 20;
+    if (typeMatch) score += 30;
+    if (locationMatch) score += 25;
+    if (operationMatch) score += 15;
     if (bedroomMatch) score += 5;
     if (bathroomMatch) score += 5;
     if (levelMatch) score += 5;
-    return { property: p, score, typeMatch, locationMatch, operationMatch, bedroomMatch, bathroomMatch, levelMatch };
+    if (budgetMatch) score += 15;
+    return { property: p, score, typeMatch, locationMatch, operationMatch, bedroomMatch, bathroomMatch, levelMatch, budgetMatch };
   }).filter((x: any) => x.typeMatch)
     .sort((a: any, b: any) => b.score - a.score);
 
   const exact = scored.filter((x: any) =>
-    x.locationMatch && x.operationMatch && x.bedroomMatch && x.bathroomMatch && x.levelMatch
+    x.locationMatch && x.operationMatch && x.bedroomMatch && x.bathroomMatch && x.levelMatch && x.budgetMatch
   );
   const exactIds = new Set(exact.map((x: any) => x.property.id));
   const similar = scored.filter((x: any) => !exactIds.has(x.property.id) && x.score >= 40);

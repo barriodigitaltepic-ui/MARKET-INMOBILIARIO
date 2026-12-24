@@ -284,3 +284,79 @@ values
     true
   )
 on conflict (slug) do nothing;
+
+
+-- Solicitud pública de compradores: solo la Edge Function usa este RPC.
+-- Guarda un hash de IP (nunca la IP en claro) y limita a 5 solicitudes cada 15 minutos.
+create table if not exists private.market_submission_limits (
+  ip_hash text primary key,
+  window_started_at timestamptz not null default now(),
+  attempts integer not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+revoke all on private.market_submission_limits from public, anon, authenticated;
+
+create or replace function public.market_create_buyer_request(
+  p_payload jsonb,
+  p_ip_hash text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private
+as $$
+declare
+  v_attempts integer;
+  v_window timestamptz;
+  v_id uuid;
+begin
+  insert into private.market_submission_limits (ip_hash, window_started_at, attempts)
+  values (p_ip_hash, now(), 1)
+  on conflict (ip_hash) do update
+    set window_started_at = case
+          when private.market_submission_limits.window_started_at < now() - interval '15 minutes'
+          then now()
+          else private.market_submission_limits.window_started_at
+        end,
+        attempts = case
+          when private.market_submission_limits.window_started_at < now() - interval '15 minutes'
+          then 1
+          else private.market_submission_limits.attempts + 1
+        end,
+        updated_at = now()
+  returning attempts, window_started_at into v_attempts, v_window;
+
+  if v_attempts > 5 then
+    raise exception 'submission_rate_limited' using errcode = 'P0001';
+  end if;
+
+  insert into public.market_buyer_requests (
+    full_name, phone, email, property_types, location, objective,
+    bedrooms, bathrooms, levels, needs, budget_text, credit_type,
+    purchase_stage, notifications_consent
+  )
+  values (
+    p_payload->>'full_name',
+    p_payload->>'phone',
+    p_payload->>'email',
+    array(select jsonb_array_elements_text(p_payload->'property_types')),
+    p_payload->>'location',
+    p_payload->>'objective',
+    nullif(p_payload->>'bedrooms', '')::smallint,
+    nullif(p_payload->>'bathrooms', '')::smallint,
+    nullif(p_payload->>'levels', '')::smallint,
+    nullif(p_payload->>'needs', ''),
+    nullif(p_payload->>'budget_text', ''),
+    nullif(p_payload->>'credit_type', ''),
+    nullif(p_payload->>'purchase_stage', ''),
+    coalesce((p_payload->>'notifications_consent')::boolean, false)
+  )
+  returning id into v_id;
+
+  return v_id;
+end;
+$$;
+
+revoke all on function public.market_create_buyer_request(jsonb, text) from public, anon, authenticated;
+grant execute on function public.market_create_buyer_request(jsonb, text) to service_role;

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "asesor": {
+    "id": "rodrigo-maldonado",
+    "nombre": "Rodrigo Maldonado",
+    "ubicacion": "Puerto Vallarta · Riviera Nayarit · Tepic",
+    "perfil": "https://ventasrodrigomaldonado-ux.github.io/RODRIGO-MALDONADO-PERFIL/",
+    "especialidades": [
+      "Inversión inmobiliaria",
+      "Preventas",
+      "Terrenos comerciales"
+    ]
+  },
+  "conectado": true,
+  "propiedades": []
+}

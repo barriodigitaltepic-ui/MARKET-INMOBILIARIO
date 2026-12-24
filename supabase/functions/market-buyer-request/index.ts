@@ -41,6 +41,17 @@ function canonicalOperation(value: unknown): string | null {
   return null;
 }
 
+function canonicalPropertyType(value: unknown): string {
+  const v = normalize(value);
+  if (v.includes("casa")) return "casa";
+  if (v.includes("departamento") || v.includes("depa")) return "departamento";
+  if (v.includes("terreno")) return "terreno";
+  if (v.includes("local")) return "local comercial";
+  if (v.includes("bodega")) return "bodega";
+  if (v.includes("desarrollo") || v.includes("preventa")) return "desarrollo / preventa";
+  return v;
+}
+
 function parseBudgetAmount(value: string): number | null {
   const normalized = normalize(value).replace(/,/g, "");
   const matches = [...normalized.matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0])).filter(Number.isFinite);
@@ -149,7 +160,7 @@ Deno.serve(async (req: Request) => {
   const budgetAmount = parseBudgetAmount(budget_text);
 
   const scored = (properties ?? []).map((p: any) => {
-    const typeMatch = wantedTypes.includes(normalize(p.property_type));
+    const typeMatch = wantedTypes.map(canonicalPropertyType).includes(canonicalPropertyType(p.property_type));
     const city = normalize(p.city);
     const state = normalize(p.state);
     const zone = normalize(p.zone);

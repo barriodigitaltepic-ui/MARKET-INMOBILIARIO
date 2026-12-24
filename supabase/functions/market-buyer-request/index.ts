@@ -29,8 +29,15 @@ function normalize(value: unknown): string {
 
 function operationFromObjective(value: string): string | null {
   const v = normalize(value);
-  if (v.includes("renta") || v.includes("rentar") || v.includes("alquiler")) return "rent";
-  if (v.includes("compra") || v.includes("comprar") || v.includes("inversion") || v.includes("invertir")) return "sale";
+  if (v.includes("renta") || v.includes("rentar") || v.includes("alquiler") || v === "rent") return "rent";
+  if (v.includes("compra") || v.includes("comprar") || v.includes("inversion") || v.includes("invertir") || v.includes("venta") || v === "sale") return "sale";
+  return null;
+}
+
+function canonicalOperation(value: unknown): string | null {
+  const v = normalize(value);
+  if (v.includes("renta") || v.includes("rentar") || v.includes("alquiler") || v === "rent") return "rent";
+  if (v.includes("venta") || v.includes("vender") || v.includes("compra") || v.includes("comprar") || v.includes("inversion") || v.includes("sale")) return "sale";
   return null;
 }
 
@@ -138,11 +145,11 @@ Deno.serve(async (req: Request) => {
     const locationMatch = wantedLocation.includes(city) || city.includes(wantedLocation) ||
       wantedLocation.includes(state) || state.includes(wantedLocation) ||
       (zone && (wantedLocation.includes(zone) || zone.includes(wantedLocation)));
-    const operationMatch = !wantedOperation || normalize(p.operation) === wantedOperation ||
-      (wantedOperation === "sale" && normalize(p.operation).includes("venta"));
-    const bedroomMatch = bedrooms === null || p.bedrooms === null || p.bedrooms >= bedrooms;
-    const bathroomMatch = bathrooms === null || p.bathrooms === null || p.bathrooms >= bathrooms;
-    const levelMatch = levels === null || p.levels === null || p.levels >= levels;
+    const operationMatch = !wantedOperation || canonicalOperation(p.operation) === wantedOperation;
+    // Un dato ausente en la ficha nunca se considera una coincidencia exacta.
+    const bedroomMatch = bedrooms === null || (p.bedrooms !== null && p.bedrooms >= bedrooms);
+    const bathroomMatch = bathrooms === null || (p.bathrooms !== null && p.bathrooms >= bathrooms);
+    const levelMatch = levels === null || (p.levels !== null && p.levels >= levels);
     let score = 0;
     if (typeMatch) score += 35;
     if (locationMatch) score += 30;

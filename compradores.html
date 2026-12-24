@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0a">
+<title>Encuentra tu propiedad | Market Inmobiliario</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0a0a;color:#f4f1e8;font-family:'Montserrat',sans-serif;line-height:1.6}
+header{padding:22px 7%;border-bottom:1px solid #332b16;display:flex;justify-content:space-between;align-items:center;gap:18px}
+header a{color:#d4af37;text-decoration:none;font-weight:700}
+main{width:min(920px,92%);margin:48px auto 80px}
+h1,h2{font-family:'Playfair Display',serif;color:#d4af37}
+h1{font-size:clamp(34px,6vw,54px);margin:0 0 12px}
+.intro{color:#d0cbc0;margin:0 0 30px}
+form,.results{background:#141414;border:1px solid #3a321d;border-radius:18px;padding:clamp(18px,4vw,34px)}
+fieldset{border:0;border-top:1px solid #383020;margin:28px 0 0;padding:24px 0 0}
+legend{color:#d4af37;font-weight:700;padding:0 10px 0 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+label{font-size:13px;color:#e6dfce;font-weight:600}
+input,select,textarea{width:100%;border:1px solid #51472e;border-radius:9px;background:#090909;color:#fff;padding:13px;font:inherit}
+textarea{min-height:100px;resize:vertical}
+.hint{font-size:12px;color:#aaa}
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.type-option,.consent{display:flex;align-items:center;gap:10px;background:#0c0c0c;border:1px solid #403722;padding:11px;border-radius:9px}
+.type-option input,.consent input{width:auto;accent-color:#d4af37}
+button{border:0;border-radius:30px;background:#d4af37;color:#080808;font-weight:700;padding:15px 26px;font:inherit;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+.actions{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:24px}
+#status{color:#e8d99e;font-size:14px}
+.results{margin-top:28px;display:none}
+.match-card{padding:16px 0;border-bottom:1px solid #3a321d}
+.match-card:last-child{border-bottom:0}
+.match-card h3{margin:0;color:#f2d77e}
+.match-meta{color:#c9c1ad;font-size:13px}
+.badge{display:inline-block;color:#0b0b0b;background:#d4af37;border-radius:20px;padding:3px 9px;font-size:11px;font-weight:700}
+footer{text-align:center;color:#888;padding:30px}
+footer a{color:#d4af37;text-decoration:none}
+@media(max-width:640px){header{align-items:flex-start;flex-direction:column}.grid,.types{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<a href="./">← Market Inmobiliario</a>
+<strong>Solicitud de búsqueda</strong>
+</header>
+<main>
+<h1>Encuentra una propiedad que sí se ajuste a ti</h1>
+<p class="intro">Cuéntanos qué necesitas. Primero registraremos tu solicitud y después revisaremos coincidencias exactas y alternativas similares. No mostramos propiedades antes de recibir tus respuestas.</p>
+
+<form id="buyerForm">
+<div class="grid">
+<div class="field"><label for="full_name">Nombre completo *</label><input id="full_name" name="full_name" maxlength="160" autocomplete="name" required></div>
+<div class="field"><label for="phone">Teléfono *</label><input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel" required></div>
+<div class="field full"><label for="email">Correo electrónico *</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" required></div>
+</div>
+
+<fieldset>
+<legend>¿Qué tipo de propiedad buscas? * (máximo 2)</legend>
+<div class="types" id="propertyTypes">
+<label class="type-option"><input type="checkbox" value="Casa"> Casa</label>
+<label class="type-option"><input type="checkbox" value="Departamento"> Departamento</label>
+<label class="type-option"><input type="checkbox" value="Terreno"> Terreno</label>
+<label class="type-option"><input type="checkbox" value="Local comercial"> Local comercial</label>
+<label class="type-option"><input type="checkbox" value="Bodega"> Bodega</label>
+<label class="type-option"><input type="checkbox" value="Desarrollo / preventa"> Desarrollo / preventa</label>
+</div>
+<p class="hint">Puedes seleccionar una o dos opciones.</p>
+</fieldset>
+
+<fieldset>
+<legend>Ubicación y objetivo</legend>
+<div class="grid">
+<div class="field"><label for="location">Zona, ciudad o municipio *</label><input id="location" name="location" maxlength="240" placeholder="Ej. Puerto Vallarta, Tepic, Nuevo Nayarit" required></div>
+<div class="field"><label for="objective">¿Qué deseas hacer? *</label><select id="objective" name="objective" required><option value="">Selecciona</option><option>Comprar</option><option>Rentar</option><option>Invertir</option><option>Vender / ofrecer inmueble</option></select></div>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>Características</legend>
+<div class="grid">
+<div class="field"><label for="bedrooms">Recámaras mínimas</label><select id="bedrooms" name="bedrooms"><option value="">Sin preferencia</option><option value="0">Estudio / 0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5 o más</option></select></div>
+<div class="field"><label for="bathrooms">Baños mínimos</label><select id="bathrooms" name="bathrooms"><option value="">Sin preferencia</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4 o más</option></select></div>
+<div class="field"><label for="levels">Plantas</label><select id="levels" name="levels"><option value="">Sin preferencia</option><option value="1">1 planta</option><option value="2">2 plantas</option><option value="3">3 o más</option></select></div>
+<div class="field"><label for="budget_text">Presupuesto aproximado</label><input id="budget_text" name="budget_text" maxlength="160" placeholder="Ej. Hasta $2,000,000 MXN"></div>
+<div class="field"><label for="credit_type">¿Con qué pagarías?</label><select id="credit_type" name="credit_type"><option value="">Por definir</option><option>Recursos propios</option><option>Infonavit</option><option>Fovissste</option><option>Crédito bancario</option><option>Cofinavit</option><option>Otro crédito</option><option>Combinación de recursos</option></select></div>
+<div class="field"><label for="purchase_stage">Etapa de compra</label><select id="purchase_stage" name="purchase_stage"><option value="">Por definir</option><option>Solo estoy explorando</option><option>Busco comprar pronto</option><option>Ya tengo crédito autorizado</option><option>Estoy comparando opciones</option><option>Necesito asesoría para iniciar</option></select></div>
+<div class="field full"><label for="needs">¿Qué más necesitas o qué es indispensable?</label><textarea id="needs" name="needs" maxlength="2000" placeholder="Ej. Cerca de escuelas, acepta mascotas, patio, uso comercial, entrega inmediata..."></textarea></div>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>Seguimiento</legend>
+<label class="consent"><input id="notifications_consent" name="notifications_consent" type="checkbox"> Acepto recibir avisos cuando se publiquen propiedades que coincidan con mi búsqueda.</label>
+<p class="hint">Tus datos se utilizan para atender esta solicitud. No se publican en el catálogo.</p>
+</fieldset>
+
+<div style="position:absolute;left:-10000px" aria-hidden="true">
+<label for="website">No llenar</label><input id="website" name="website" tabindex="-1" autocomplete="off">
+</div>
+<div class="actions">
+<button id="submitButton" type="submit">Enviar solicitud y buscar coincidencias</button>
+<span id="status" role="status" aria-live="polite"></span>
+</div>
+</form>
+
+<section class="results" id="results" aria-live="polite">
+<h2>Resultados de tu búsqueda</h2>
+<div id="exactResults"></div>
+<div id="similarResults"></div>
+</section>
+</main>
+<footer><a href="./">Market Inmobiliario</a> · Barrio Digital</footer>
+
+<script>
+const SUPABASE_URL = "https://yzpcvzmunxhykgbjncml.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_MIZuV3tMQUe0q24U4WFZVQ_TY04S3It";
+const FUNCTION_URL = SUPABASE_URL + "/functions/v1/market-buyer-request";
+const form = document.getElementById("buyerForm");
+const button = document.getElementById("submitButton");
+const status = document.getElementById("status");
+const results = document.getElementById("results");
+const exactContainer = document.getElementById("exactResults");
+const similarContainer = document.getElementById("similarResults");
+
+document.querySelectorAll('#propertyTypes input[type="checkbox"]').forEach((input) => {
+  input.addEventListener("change", () => {
+    const selected = [...document.querySelectorAll('#propertyTypes input:checked')];
+    if (selected.length > 2) {
+      input.checked = false;
+      status.textContent = "Selecciona máximo dos tipos de propiedad.";
+    } else {
+      status.textContent = "";
+    }
+  });
+});
+
+function addMatches(container, title, matches, emptyText) {
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+  container.appendChild(heading);
+  if (!matches.length) {
+    const p = document.createElement("p");
+    p.textContent = emptyText;
+    container.appendChild(p);
+    return;
+  }
+  matches.forEach((item) => {
+    const card = document.createElement("article");
+    card.className = "match-card";
+    const name = document.createElement("h3");
+    name.textContent = item.title || "Propiedad disponible";
+    const meta = document.createElement("p");
+    meta.className = "match-meta";
+    const price = item.price_amount == null ? "Precio por consultar" :
+      new Intl.NumberFormat("es-MX", { style:"currency", currency:item.currency || "MXN", maximumFractionDigits:0 }).format(item.price_amount);
+    meta.textContent = [item.property_type, item.operation, [item.zone,item.city,item.state].filter(Boolean).join(", "), price].filter(Boolean).join(" · ");
+    const advisor = document.createElement("p");
+    advisor.className = "match-meta";
+    advisor.textContent = item.advisor?.display_name ? "Asesor: " + item.advisor.display_name : "";
+    card.append(name, meta, advisor);
+    container.appendChild(card);
+  });
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  status.textContent = "";
+  results.style.display = "none";
+  exactContainer.replaceChildren();
+  similarContainer.replaceChildren();
+
+  const property_types = [...document.querySelectorAll('#propertyTypes input:checked')].map((el) => el.value);
+  if (property_types.length < 1 || property_types.length > 2) {
+    status.textContent = "Selecciona uno o dos tipos de propiedad.";
+    return;
+  }
+
+  const data = Object.fromEntries(new FormData(form).entries());
+  data.property_types = property_types;
+  data.bedrooms = data.bedrooms || null;
+  data.bathrooms = data.bathrooms || null;
+  data.levels = data.levels || null;
+  data.notifications_consent = document.getElementById("notifications_consent").checked;
+  button.disabled = true;
+  button.textContent = "Registrando solicitud...";
+  status.textContent = "Guardando tus respuestas de forma segura.";
+
+  try {
+    const response = await fetch(FUNCTION_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_PUBLISHABLE_KEY
+      },
+      body: JSON.stringify(data)
+    });
+    const payload = await response.json();
+    if (!response.ok || !payload.ok) throw new Error(payload.error || "No fue posible completar la búsqueda.");
+
+    addMatches(exactContainer, "Coincidencias exactas", payload.exact_matches || [],
+      "Por ahora no encontramos una coincidencia exacta con todos tus requisitos.");
+    addMatches(similarContainer, "Opciones similares", payload.similar_matches || [],
+      "Todavía no hay opciones similares publicadas para estos criterios.");
+    results.style.display = "block";
+    status.textContent = "Solicitud registrada. Tu folio es " + payload.request_id + ".";
+    if (payload.matching_pending) status.textContent += " La revisión de propiedades quedó pendiente.";
+    results.scrollIntoView({ behavior:"smooth", block:"start" });
+  } catch (error) {
+    status.textContent = error.message || "Ocurrió un error. Inténtalo más tarde.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Enviar solicitud y buscar coincidencias";
+  }
+});
+</script>
+</body>
+</html>

@@ -327,43 +327,111 @@ Volver al inicio
 
 <script>
 (() => {
+  "use strict";
+
   const CATALOG_BASE = "https://barriodigitaltepic-ui.github.io/PROPIEDADES-MARKET-INMOBILIARIO/";
   const REGISTRY_URL = CATALOG_BASE + "asesores/index.json";
+  const directory = document.querySelector(".directory");
   const status = document.getElementById("asesores-status");
-  const cards = Array.from(document.querySelectorAll("[data-asesor-id]"));
+  const knownCards = new Map(
+    Array.from(document.querySelectorAll("[data-asesor-id]"))
+      .map(card => [card.dataset.asesorId, card])
+  );
 
-  cards.forEach(card => { card.hidden = true; });
+  function texto(valor, respaldo) {
+    return typeof valor === "string" && valor.trim() ? valor.trim() : respaldo;
+  }
+
+  function crearTarjeta(asesor, detalle) {
+    const id = asesor.id;
+    let card = knownCards.get(id);
+
+    if (card) {
+      const heading = card.querySelector(".advisor-info h2");
+      const profileLink = card.querySelector("a.btn");
+      if (heading) heading.textContent = texto(asesor.nombre, texto(detalle.nombre, "Asesor independiente"));
+      if (profileLink && detalle.perfil_publico) profileLink.href = detalle.perfil_publico;
+      const photo = card.querySelector(".advisor-photo img");
+      if (photo && detalle.fotografia) photo.src = new URL(detalle.fotografia, CATALOG_BASE + "asesores/" + encodeURIComponent(id) + "/").href;
+      return card;
+    }
+
+    card = document.createElement("article");
+    card.className = "advisor-card";
+    card.dataset.asesorId = id;
+
+    const photoBox = document.createElement("div");
+    photoBox.className = "advisor-photo";
+    if (detalle.fotografia) {
+      const photo = document.createElement("img");
+      photo.src = new URL(detalle.fotografia, CATALOG_BASE + "asesores/" + encodeURIComponent(id) + "/").href;
+      photo.alt = "Fotografía de " + texto(asesor.nombre, "asesor");
+      photo.loading = "lazy";
+      photoBox.appendChild(photo);
+    } else {
+      const initials = document.createElement("div");
+      initials.textContent = texto(asesor.nombre, "A").split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+      initials.style.cssText = "width:150px;height:150px;border-radius:50%;border:3px solid rgba(212,175,55,.35);display:flex;align-items:center;justify-content:center;background:rgba(212,175,55,.12);color:#d4af37;font-size:42px;font-weight:700;margin:auto;";
+      photoBox.appendChild(initials);
+    }
+
+    const info = document.createElement("div");
+    info.className = "advisor-info";
+    const heading = document.createElement("h2");
+    heading.textContent = texto(asesor.nombre, texto(detalle.nombre, "Asesor independiente"));
+    const location = document.createElement("div");
+    location.className = "location";
+    location.textContent = texto(detalle.ubicacion, "Ubicación por confirmar");
+    const specialty = document.createElement("div");
+    specialty.className = "specialty";
+    specialty.textContent = texto(detalle.especialidad, "Asesor inmobiliario independiente");
+    const description = document.createElement("p");
+    description.textContent = texto(detalle.descripcion, "Consulta su perfil para conocer sus servicios y propiedades.");
+    info.append(heading, location, specialty, description);
+
+    const actions = document.createElement("div");
+    if (detalle.perfil_publico) {
+      const link = document.createElement("a");
+      link.className = "btn btn-gold";
+      link.href = detalle.perfil_publico;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Ver perfil";
+      actions.appendChild(link);
+    }
+
+    card.append(photoBox, info, actions);
+    return card;
+  }
 
   async function cargarAsesores() {
     try {
       const response = await fetch(REGISTRY_URL, { cache: "no-store" });
-      if (!response.ok) throw new Error("No se pudo consultar el registro central (" + response.status + ").");
-
+      if (!response.ok) throw new Error("Registro central no disponible: " + response.status);
       const registry = await response.json();
       const activos = (registry.asesores || []).filter(item =>
-        item.activo === true && item.estado === "activo"
+        item && item.activo === true && item.estado === "activo" && typeof item.id === "string"
       );
 
+      const visibles = [];
       for (const asesor of activos) {
-        const card = cards.find(item => item.dataset.asesorId === asesor.id);
-        if (!card) continue;
-
-        const detailResponse = await fetch(CATALOG_BASE + "asesores/" + encodeURIComponent(asesor.id) + "/asesor.json", { cache: "no-store" });
-        if (!detailResponse.ok) continue;
-
-        const detail = await detailResponse.json();
-        if (detail.estado !== "activo") continue;
-
-        const heading = card.querySelector(".advisor-info h2");
-        const profileLink = card.querySelector(".advisor-info")?.parentElement?.querySelector("a.btn");
-        if (heading) heading.textContent = asesor.nombre || detail.nombre || heading.textContent;
-        if (profileLink && detail.perfil_publico) profileLink.href = detail.perfil_publico;
-
-        card.hidden = false;
+        try {
+          const detailResponse = await fetch(
+            CATALOG_BASE + "asesores/" + encodeURIComponent(asesor.id) + "/asesor.json",
+            { cache: "no-store" }
+          );
+          if (!detailResponse.ok) continue;
+          const detalle = await detailResponse.json();
+          if (detalle.estado !== "activo") continue;
+          visibles.push(crearTarjeta(asesor, detalle));
+        } catch (error) {
+          console.warn("No se pudo cargar el asesor " + asesor.id, error);
+        }
       }
 
-      const visibles = cards.some(card => !card.hidden);
-      status.textContent = visibles
+      knownCards.forEach(card => card.remove());
+      visibles.forEach(card => directory.appendChild(card));
+      status.textContent = visibles.length
         ? "Asesores activos"
         : "Por el momento no hay asesores activos disponibles.";
     } catch (error) {

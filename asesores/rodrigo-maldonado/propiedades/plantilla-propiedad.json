@@ -1,0 +1,24 @@
+{
+  "id": "",
+  "estado": "draft",
+  "publicada": false,
+  "titulo": "",
+  "tipo": "",
+  "operacion": "",
+  "ubicacion": {
+    "ciudad": "",
+    "estado": "",
+    "zona": ""
+  },
+  "precio": {
+    "monto": null,
+    "moneda": "MXN"
+  },
+  "recamaras": null,
+  "banos": null,
+  "plantas": null,
+  "creditos_aceptados": [],
+  "descripcion": "",
+  "caracteristicas": [],
+  "imagenes": []
+}

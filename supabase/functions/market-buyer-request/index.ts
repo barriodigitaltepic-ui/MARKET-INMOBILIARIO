@@ -46,7 +46,7 @@ function parseBudgetAmount(value: string): number | null {
   const matches = [...normalized.matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0])).filter(Number.isFinite);
   if (!matches.length) return null;
   const amount = Math.max(...matches);
-  if (/millones?|mdp|\bmill?\b/.test(normalized)) return amount * 1_000_000;
+  if (/millon(?:es)?|mdp|\bm\b/.test(normalized)) return amount * 1_000_000;
   if (/\bmil\b|\bk\b/.test(normalized)) return amount * 1_000;
   return amount;
 }

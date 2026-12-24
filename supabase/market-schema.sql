@@ -104,6 +104,11 @@ create index if not exists market_buyer_requests_created_idx
   on public.market_buyer_requests (created_at desc);
 create index if not exists market_matches_request_idx
   on public.market_matches (buyer_request_id, match_type, score desc);
+create index if not exists market_matches_property_idx
+  on public.market_matches (property_id);
+create index if not exists market_user_roles_advisor_idx
+  on public.market_user_roles (advisor_id)
+  where advisor_id is not null;
 
 create or replace function private.market_is_admin()
 returns boolean
@@ -187,16 +192,21 @@ using (
 );
 
 drop policy if exists market_advisors_owner_update on public.market_advisors;
-create policy market_advisors_owner_update
-on public.market_advisors for update to authenticated
-using (user_id = (select auth.uid()))
-with check (user_id = (select auth.uid()));
-
 drop policy if exists market_advisors_admin_all on public.market_advisors;
-create policy market_advisors_admin_all
-on public.market_advisors for all to authenticated
-using (private.market_is_admin())
+create policy market_advisors_update_owner_or_admin
+on public.market_advisors for update to authenticated
+using (user_id = (select auth.uid()) or private.market_is_admin())
+with check (user_id = (select auth.uid()) or private.market_is_admin());
+
+drop policy if exists market_advisors_admin_insert on public.market_advisors;
+create policy market_advisors_admin_insert
+on public.market_advisors for insert to authenticated
 with check (private.market_is_admin());
+
+drop policy if exists market_advisors_admin_delete on public.market_advisors;
+create policy market_advisors_admin_delete
+on public.market_advisors for delete to authenticated
+using (private.market_is_admin());
 
 drop policy if exists market_user_roles_read_self_or_admin on public.market_user_roles;
 create policy market_user_roles_read_self_or_admin
@@ -246,6 +256,7 @@ grant select (id, slug, display_name, region, specialties, profile_url, catalog_
   on public.market_advisors to anon, authenticated;
 grant update (display_name, region, profile_url)
   on public.market_advisors to authenticated;
+grant insert, delete on public.market_advisors to authenticated;
 grant select on public.market_user_roles to authenticated;
 grant select, insert, update, delete on public.market_properties to authenticated;
 grant select, update, delete on public.market_buyer_requests to authenticated;

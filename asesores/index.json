@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "catalogo": "MARKET-INMOBILIARIO",
+  "asesores": [
+    {
+      "id": "rodrigo-maldonado",
+      "nombre": "Rodrigo Maldonado",
+      "catalogo": "asesores/rodrigo-maldonado/index.json",
+      "conectado": true
+    }
+  ]
+}

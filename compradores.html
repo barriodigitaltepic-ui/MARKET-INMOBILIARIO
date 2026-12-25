@@ -158,6 +158,16 @@ form.addEventListener("input",saveBuyerDraft);
 form.addEventListener("change",saveBuyerDraft);
 window.addEventListener("pagehide",saveBuyerDraft);
 restoreBuyerDraft();
+const incoming=new URLSearchParams(location.search);
+if(incoming.get("from_main")==="1"){
+ const map={full_name:"full_name",phone:"phone",email:"email",budget_text:"budget_text",location:"location",credit_type:"credit_type",needs:"needs"};
+ for(const [param,id] of Object.entries(map)){const value=incoming.get(param);if(value!==null&&value!=="")document.getElementById(id).value=value;}
+ const requestedType=incoming.get("property_type");
+ if(requestedType){const option=[...document.querySelectorAll('#propertyTypes input')].find(el=>el.value===requestedType);if(option)option.checked=true;}
+ document.getElementById("objective").value="Comprar";
+ status.textContent="Completamos el formulario con los datos de tu búsqueda inicial. Revisa y envía para consultar coincidencias.";
+ saveBuyerDraft();
+}
 document.querySelector("[data-market-back]")?.addEventListener("click",event=>{
   const referrer=document.referrer;
   if(history.length>1&&referrer){

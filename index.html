@@ -1,425 +1,61 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0a0a0a">  
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0a">
 <title>Market Inmobiliario | Barrio Digital</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
-
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-}
-
-html{
-scroll-behavior:smooth;
-}
-
-body{
-font-family:'Montserrat',sans-serif;
-background:#0a0a0a;
-color:white;
-overflow-x:hidden;
-}
-
-/* HERO */
-
-.hero{
-min-height:100vh;
-display:flex;
-align-items:center;
-justify-content:center;
-text-align:center;
-padding:100px 8%;
-background:
-linear-gradient(rgba(0,0,0,.60),rgba(0,0,0,.85)),
-url('images/market-hero.jpg');
-background-size:cover;
-background-position:center;
-background-attachment:fixed;
-}
-
-.hero-content{
-max-width:1000px;
-}
-
-.hero h1{
-font-family:'Playfair Display',serif;
-font-size:80px;
-color:#d4af37;
-margin-bottom:25px;
-}
-
-.hero p{
-font-size:22px;
-line-height:1.9;
-color:#eee;
-max-width:850px;
-margin:auto;
-}
-
-/* SECCIONES */
-
-.section{
-padding:100px 8%;
-}
-
-.section-title{
-font-family:'Playfair Display',serif;
-font-size:48px;
-text-align:center;
-color:#d4af37;
-margin-bottom:50px;
-}
-
-/* TARJETAS */
-
-.category-card{
-position:relative;
-min-height:560px;
-height:auto;
-border-radius:35px;
-overflow:hidden;
-margin-bottom:50px;
-display:flex;
-align-items:center;
-justify-content:center;
-text-align:center;
-padding:40px 20px;
-}
-
-.category-overlay{
-position:absolute;
-width:100%;
-height:100%;
-background:rgba(0,0,0,.55);
-}
-
-.category-content{
-position:relative;
-z-index:2;
-max-width:800px;
-padding:40px;
-}
-
-.category-content h2{
-font-family:'Playfair Display',serif;
-font-size:60px;
-color:#d4af37;
-margin-bottom:20px;
-}
-
-.category-content p{
-font-size:20px;
-line-height:1.9;
-margin-bottom:30px;
-}
-
-.btn{
-display:inline-block;
-padding:15px 30px;
-border-radius:40px;
-text-decoration:none;
-font-weight:700;
-transition:.3s;
-}
-
-.btn-gold{
-background:#d4af37;
-color:#000;
-}
-
-.btn-gold:hover{
-background:white;
-transform:translateY(-3px);
-}
-
-/* FONDOS */
-
-.inmobiliarias{
-background:
-linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.70)),
-url('images/inmobiliarias-banner.jpg');
-background-size:cover;
-background-position:center;
-}
-
-.asesores{
-background:
-linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.70)),
-url('images/asesores-banner.jpg');
-background-size:cover;
-background-position:center;
-}
-
-.propiedades{
-
-background:
-linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.78)),
-url('images/propiedades-bg.jpg');
-
-background-size:cover;
-background-position:center;
-background-repeat:no-repeat;
-
-}  
-
-/* BARRIO DIGITAL */
-
-.brand{
-padding:100px 8%;
-text-align:center;
-background:#111;
-}
-
-.brand-logo{
-max-width:550px;
-width:100%;
-margin-bottom:30px;
-}
-
-.brand p{
-max-width:900px;
-margin:auto;
-line-height:2;
-font-size:18px;
-color:#ddd;
-}
-
-.brand-buttons{
-margin-top:40px;
-display:flex;
-justify-content:center;
-gap:20px;
-flex-wrap:wrap;
-}
-
-/* FOOTER */
-
-footer{
-padding:50px;
-background:#000;
-text-align:center;
-}
-
-footer a{
-color:#d4af37;
-text-decoration:none;
-margin:0 15px;
-}
-
-footer p{
-margin-top:20px;
-color:#999;
-}
-
-/* RESPONSIVE */
-
-@media(max-width:900px){
-
-.category-card{
-min-height:620px;
-height:auto;
-padding:45px 18px;
-}  
-
-.hero h1{
-font-size:48px;
-}
-
-.hero p{
-font-size:18px;
-}
-
-.category-content h2{
-font-size:40px;
-}
-
-.category-card{
-min-height:400px;
-height:auto;
-}
-
-.brand-buttons{
-flex-direction:column;
-align-items:center;
-}
-
-.brand-logo{
-max-width:280px;
-width:100%;
-}  
-
-}
-
+*{box-sizing:border-box}
+body{margin:0;background:#0a0a0a;color:#f4f1e8;font-family:'Montserrat',sans-serif;min-height:100vh}
+main{width:min(980px,92%);margin:0 auto;padding:70px 0}
+header{text-align:center;margin-bottom:42px}
+h1,h2{font-family:'Playfair Display',serif;color:#d4af37}
+h1{font-size:clamp(38px,7vw,64px);margin:0 0 12px}
+header p{color:#c9c2b2;line-height:1.8}
+.panel{background:#141414;border:1px solid #403722;border-radius:20px;padding:clamp(22px,5vw,42px)}
+h2{font-size:clamp(25px,4vw,34px);margin:0 0 24px;text-align:center}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.choice{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:160px;padding:24px;border:1px solid #55482b;border-radius:15px;background:#0b0b0b;color:#f4f1e8;text-decoration:none;cursor:pointer;font:inherit}
+.choice strong{font-size:22px;color:#d4af37;margin-bottom:8px}
+.choice span{font-size:13px;color:#bdb5a5}
+.choice:hover,.choice:focus{border-color:#d4af37;background:#19160e}
+.hidden{display:none}
+.back{display:block;text-align:center;margin-top:24px;color:#d4af37;text-decoration:none}
+footer{text-align:center;color:#777;padding:28px}
+@media(max-width:600px){.choices{grid-template-columns:1fr}.choice{min-height:125px}}
 </style>
 </head>
-
 <body>
-
-<section class="hero">
-
-<div class="hero-content">
-
+<main>
+<header>
 <h1>Market Inmobiliario</h1>
-
-<p>
-La plataforma de Barrio Digital diseñada para conectar inmobiliarias,
-asesores independientes, inversionistas y compradores en un solo lugar.
-</p>
-
+<p>Propiedades, propietarios y asesores en un solo lugar.</p>
+</header>
+<section class="panel" aria-live="polite">
+<div id="step-one">
+<h2>¿Compras o vendes?</h2>
+<div class="choices">
+<a class="choice" href="compradores.html"><strong>COMPRO</strong><span>Busco una propiedad</span></a>
+<button class="choice" id="sell"><strong>VENDO</strong><span>Quiero ofrecer propiedades</span></button>
 </div>
-
+</div>
+<div id="step-two" class="hidden">
+<h2>¿Eres propietario o asesor?</h2>
+<div class="choices">
+<a class="choice" href="propietario.html"><strong>PROPIETARIO</strong><span>Ofrezco mi propio inmueble</span></a>
+<a class="choice" href="asesor.html"><strong>ASESOR</strong><span>Comercializo propiedades de terceros</span></a>
+</div>
+<a class="back" href="./">← Regresar</a>
+</div>
 </section>
-
-<section class="section">
-
-<div class="category-card inmobiliarias">
-
-<div class="category-overlay"></div>
-
-<div class="category-content">
-
-<h2>Inmobiliarias</h2>
-
-<p>
-Descubre inmobiliarias afiliadas a Barrio Digital Inmobiliario,
-sus propiedades disponibles y sus perfiles profesionales.
-</p>
-
-<a class="btn btn-gold"
-href="inmobiliarias.html">
-
-Explorar inmobiliarias
-
-</a>
-
-</div>
-
-</div>
-
-<div class="category-card asesores">
-
-<div class="category-overlay"></div>
-
-<div class="category-content">
-
-<h2>Asesores Independientes</h2>
-
-<p>
-Conecta directamente con asesores especializados en compra,
-venta, renta e inversión inmobiliaria.
-</p>
-
-<a class="btn btn-gold"
-href="asesores.html">
-
-Conocer asesores
-
-</a>
-
-</div>
-
-</div>
-
-<!-- PROPIEDADES -->
-
-<div class="category-card propiedades">
-
-<div class="category-overlay"></div>
-
-<div class="category-content">
-
-<h2>Propiedades</h2>
-
-<p>
-Encuentra casas, departamentos, terrenos,
-locales comerciales, bodegas, preventas e
-inversiones inmobiliarias en un solo lugar.
-</p>
-
-<a class="btn btn-gold"
-href="compradores.html">
-
-Buscar mi propiedad
-
-</a>
-
-</div>
-
-</div>
-
-</section>
-
-<section class="brand">
-
-<img src="images/logo-barrio-digital.png"
-class="brand-logo"
-alt="Barrio Digital">
-
-<p>
-
-Barrio Digital Inmobiliario nace para impulsar la visibilidad de propiedades,
-asesores e inmobiliarias mediante herramientas digitales, perfiles premium
-y estrategias enfocadas en generar oportunidades de negocio.
-
-</p>
-
-<div class="brand-buttons">
-
-<a class="btn btn-gold"
-href="https://barriodigitaltepic-ui.github.io/inscribete-barrio-digital/"
-target="_blank">
-
-Solicitar perfil
-
-</a>
-
-<a class="btn btn-gold"
-href="https://barriodigitaltepic-ui.github.io/FORMULARIO-PUBLICAR-PROPIEDAD-MARKET/"
-target="_blank">
-
-Publicar propiedad
-
-</a>
-
-</div>
-
-</section>
-
-<footer>
-
-<a href="inmobiliarias.html">Inmobiliarias</a>
-
-<a href="asesores.html">Asesores</a>
-
-<a href="compradores.html">Buscar propiedad</a>
-
-<a href="https://wa.me/523221340289">WhatsApp</a>
-
-<p>
-© Barrio Digital Inmobiliario
-</p>
-
-</footer> 
-
+</main>
+<footer>© Barrio Digital · Market Inmobiliario</footer>
 <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .then(() => console.log("Market Inmobiliario: Service Worker activo"))
-      .catch(error => console.error("Error Service Worker:", error));
-  });
-}
-</script>  
-
+document.getElementById("sell").addEventListener("click",()=>{document.getElementById("step-one").classList.add("hidden");document.getElementById("step-two").classList.remove("hidden");});
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}
+</script>
 </body>
 </html>

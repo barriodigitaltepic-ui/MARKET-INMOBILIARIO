@@ -85,7 +85,7 @@ footer a{color:#d4af37;text-decoration:none}
 <legend>Características</legend>
 <div class="grid">
 <div class="field"><label for="bedrooms">Recámaras mínimas</label><select id="bedrooms" name="bedrooms"><option value="">Sin preferencia</option><option value="0">Estudio / 0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5 o más</option></select></div>
-<div class="field"><label for="bathrooms">Baños mínimos</label><select id="bathrooms" name="bathrooms"><option value="">Sin preferencia</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4 o más</option></select></div>
+<div class="field"><label for="bathrooms">Baños mínimos</label><input id="bathrooms" name="bathrooms" type="number" min="0" max="50" step="0.5" inputmode="decimal" placeholder="Ej. 2.5"></div>
 <div class="field"><label for="levels">Plantas</label><select id="levels" name="levels"><option value="">Sin preferencia</option><option value="1">1 planta</option><option value="2">2 plantas</option><option value="3">3 o más</option></select></div>
 <div class="field"><label for="budget_text">Presupuesto aproximado</label><input id="budget_text" name="budget_text" maxlength="160" placeholder="Ej. Hasta $2,000,000 MXN"></div>
 <div class="field"><label for="credit_type">¿Con qué pagarías?</label><select id="credit_type" name="credit_type"><option value="">Por definir</option><option>Recursos propios</option><option>Infonavit</option><option>Fovissste</option><option>Crédito bancario</option><option>Cofinavit</option><option>Otro crédito</option><option>Combinación de recursos</option></select></div>

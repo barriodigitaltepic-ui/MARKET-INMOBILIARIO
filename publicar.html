@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0a0a">
+<title>Quiero publicar mi propiedad | Market Inmobiliario</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#f4f1e8;font-family:Montserrat,sans-serif;line-height:1.6}
+header{padding:20px 6%;border-bottom:1px solid #332b16}header a{color:#d4af37;text-decoration:none;font-weight:700}
+main{width:min(620px,92%);margin:46px auto 80px}h1,h2{font-family:'Playfair Display',serif;color:#d4af37}
+.card{background:#141414;border:1px solid #403722;border-radius:20px;padding:clamp(22px,5vw,38px)}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.15;margin:0 0 12px;text-align:center}
+.intro{text-align:center;color:#d0cbc0;margin:0 0 24px}
+.price{text-align:center;padding:18px;border-radius:14px;background:#0b0b0b;margin:20px 0}
+.price strong{display:block;color:#e8cc72;font-size:24px}.price p{margin:5px 0;color:#ddd}
+.field{display:flex;flex-direction:column;gap:7px;margin:14px 0}label{font-size:13px;color:#e6dfce;font-weight:600}
+input{width:100%;padding:14px;border:1px solid #51472e;border-radius:10px;background:#090909;color:#fff;font:inherit}
+button{width:100%;margin-top:16px;padding:15px;border:0;border-radius:30px;background:#d4af37;color:#080808;font-weight:800;font:700 14px Montserrat;cursor:pointer}
+.note{text-align:center;color:#aaa;font-size:12px;margin:14px 0 0}
+</style></head>
+<body><header><a href="./">← MARKET INMOBILIARIO</a></header>
+<main><section class="card">
+<h1>Publica tu propiedad en MARKET</h1>
+<p class="intro">Déjanos tus datos y nos comunicaremos contigo personalmente para explicarte el proceso.</p>
+<div class="price"><strong>Inscripción $250 MXN</strong><p>Mensualidad $200 MXN</p><p>Publica hasta 10 propiedades.</p></div>
+<form id="publishForm">
+<div class="field"><label for="name">Nombre y apellidos</label><input id="name" name="name" autocomplete="name" required maxlength="160"></div>
+<div class="field"><label for="phone">Teléfono</label><input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="40"></div>
+<div class="field"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254"></div>
+<button type="submit">CONTINUAR A WHATSAPP</button>
+<p class="note">Se abrirá WhatsApp con tus datos preparados en un mensaje. Revisa y envía el mensaje para continuar.</p>
+</form></section></main>
+<script>
+document.getElementById("publishForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ const d=Object.fromEntries(new FormData(event.currentTarget).entries());
+ const msg=["Hola, quiero publicar mi propiedad en MARKET INMOBILIARIO.","","Nombre: "+d.name,"Teléfono: "+d.phone,"Correo: "+d.email,"","Entiendo el esquema: inscripción $250 MXN, mensualidad $200 MXN y hasta 10 propiedades.","Quedo pendiente de los siguientes pasos."].join("\n");
+ location.href="https://wa.me/?text="+encodeURIComponent(msg);
+});
+</script></body></html>

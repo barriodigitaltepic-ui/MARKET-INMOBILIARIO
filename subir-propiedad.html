@@ -33,7 +33,7 @@ button:disabled{opacity:.55;cursor:wait}
 </head>
 <body>
 <main>
-<a href="./">← Regresar a Market</a>
+<a href="./" data-market-back>← Regresar a Market</a>
 <h1>Subir propiedad</h1>
 <p class="intro">Comparte los datos de tu inmueble. El equipo de Market recibirá la información, organizará el expediente y te contactará para verificarla. <strong>Ninguna propiedad se publica automáticamente.</strong></p>
 <form id="submission">
@@ -41,7 +41,7 @@ button:disabled{opacity:.55;cursor:wait}
 <legend>1. Datos de contacto</legend>
 <div class="fields">
 <label>Participas como *
-<select name="submitter_type" required><option value="">Selecciona</option><option value="advisor">Asesor intermediario</option><option value="owner">Propietario directo</option><option value="agency">Inmobiliaria</option><option value="unregistered">Otro</option></select></label>
+<select id="submitter_type" name="submitter_type" required><option value="">Selecciona</option><option value="advisor">Asesor intermediario</option><option value="owner">Propietario directo</option><option value="agency">Inmobiliaria</option><option value="unregistered">Otro</option></select></label>
 <label>Nombre completo o razón social *<input name="submitter_name" required maxlength="160" autocomplete="name"></label>
 <label>Teléfono / WhatsApp *<input name="submitter_phone" required maxlength="40" autocomplete="tel"></label>
 <label>Correo electrónico<input name="submitter_email" type="email" maxlength="254" autocomplete="email"></label>
@@ -60,12 +60,13 @@ button:disabled{opacity:.55;cursor:wait}
 <label>Zona o colonia<input name="zone" maxlength="160"></label>
 <label>Precio en MXN<input name="price_amount" type="number" min="0" step="0.01"></label>
 <label>Recámaras<input name="bedrooms" type="number" min="0" max="50"></label>
-<label>Baños<input name="bathrooms" type="number" min="0" max="50"></label>
+<label>Baños<input name="bathrooms" type="number" min="0" max="50" step="0.5" inputmode="decimal" placeholder="Ej. 2.5"></label>
 <label>Niveles<input name="levels" type="number" min="0" max="50"></label>
 <label class="full">Características (separa con comas)<input name="features" maxlength="1500" placeholder="Alberca, estacionamiento, terraza..."></label>
 <label class="full">Descripción<textarea name="description" maxlength="3000" placeholder="Describe el inmueble y sus principales características."></textarea></label>
 <label class="full">Enlace de referencia (opcional)<input name="source_url" type="url" maxlength="1000" placeholder="https://..."></label>
-<label class="full">Fotografías (máximo 5, JPG/PNG/WEBP, 8 MB cada una)<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+<label class="full">Fotografías de la propiedad (máximo 5, JPG/PNG/WEBP, 8 MB cada una)<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+<label class="full" id="advisorLogoField" hidden>Logo del asesor (opcional, JPG/PNG/WEBP, máximo 5 MB)<input id="advisor_logo" name="advisor_logo" type="file" accept="image/jpeg,image/png,image/webp"><span class="note">Se adjuntará al expediente para identificar tu perfil de asesor. No se publica automáticamente.</span></label>
 </div>
 </fieldset>
 <fieldset>
@@ -84,16 +85,70 @@ const PUBLISHABLE_KEY="sb_publishable_MIZuV3tMQUe0q24U4WFZVQ_TY04S3It";
 const form=document.getElementById("submission");
 const statusBox=document.getElementById("status");
 const button=document.getElementById("send");
+const submitterType=document.getElementById("submitter_type");
+const logoField=document.getElementById("advisorLogoField");
+const logoInput=document.getElementById("advisor_logo");
+const DRAFT_KEY="market_property_submission_draft_v2";
 function idFor(key){try{let value=localStorage.getItem(key);if(!value){value=crypto.randomUUID();localStorage.setItem(key,value)}return value}catch{return crypto.randomUUID()}}
+function updateAdvisorLogoField(){
+  const isAdvisor=submitterType.value==="advisor";
+  logoField.hidden=!isAdvisor;
+  if(!isAdvisor)logoInput.value="";
+}
+function saveDraft(){
+  const draft={};
+  for(const element of form.elements){
+    if(!element.name||element.type==="file"||element.name==="website")continue;
+    if(element.type==="checkbox")draft[element.name]=element.checked;
+    else if(element.type==="radio"){if(element.checked)draft[element.name]=element.value;}
+    else draft[element.name]=element.value;
+  }
+  try{localStorage.setItem(DRAFT_KEY,JSON.stringify(draft));}catch(error){console.warn("No se pudo guardar el borrador local",error);}
+}
+function restoreDraft(){
+  try{
+    const draft=JSON.parse(localStorage.getItem(DRAFT_KEY)||"{}");
+    for(const element of form.elements){
+      if(!element.name||element.type==="file"||!(element.name in draft))continue;
+      if(element.type==="checkbox")element.checked=Boolean(draft[element.name]);
+      else if(element.type==="radio")element.checked=element.value===draft[element.name];
+      else element.value=draft[element.name];
+    }
+    updateAdvisorLogoField();
+    if(Object.keys(draft).length){
+      statusBox.className="ok";
+      statusBox.textContent="Recuperamos tu borrador. Continúa donde te quedaste; si habías elegido fotografías, vuelve a seleccionarlas.";
+      statusBox.style.display="block";
+    }
+  }catch(error){console.warn("No se pudo recuperar el borrador",error);}
+}
+form.addEventListener("input",saveDraft);
+form.addEventListener("change",saveDraft);
+submitterType.addEventListener("change",updateAdvisorLogoField);
+window.addEventListener("pagehide",saveDraft);
+restoreDraft();
+updateAdvisorLogoField();
+document.querySelector("[data-market-back]")?.addEventListener("click",event=>{
+  const referrer=document.referrer;
+  if(history.length>1&&referrer){
+    try{if(new URL(referrer).origin===location.origin){event.preventDefault();history.back();}}catch{}
+  }
+});
 form.addEventListener("submit",async event=>{
  event.preventDefault();
  statusBox.className="";statusBox.style.display="none";
  if(!form.reportValidity())return;
  const fd=new FormData(form);
  const photos=fd.getAll("photos").filter(x=>x instanceof File&&x.size);
+ const logo=fd.get("advisor_logo");
+ const advisorLogo=logo instanceof File&&logo.size?logo:null;
  const payload={};
- for(const [key,value] of fd.entries()){if(key==="photos"||key==="consent")continue;payload[key]=typeof value==="string"?value.trim():value}
+ for(const [key,value] of fd.entries()){
+   if(["photos","advisor_logo","consent"].includes(key))continue;
+   payload[key]=typeof value==="string"?value.trim():value;
+ }
  payload.features=String(payload.features||"").split(",").map(x=>x.trim()).filter(Boolean);
+ payload.advisor_logo_filename=advisorLogo?.name||null;
  payload.visitor_id=idFor("market_visitor_id");
  payload.session_id=idFor("market_session_id");
  const outgoing=new FormData();
@@ -101,14 +156,23 @@ form.addEventListener("submit",async event=>{
  outgoing.set("visitor_id",payload.visitor_id);
  outgoing.set("session_id",payload.session_id);
  photos.forEach(photo=>outgoing.append("photos",photo));
+ if(advisorLogo)outgoing.set("advisor_logo",advisorLogo);
  button.disabled=true;button.textContent="ENVIANDO...";
+ statusBox.className="";statusBox.textContent="Enviando tu ficha y archivos de forma segura…";statusBox.style.display="block";
  try{
   const response=await fetch(SUPABASE_URL+"/functions/v1/market-property-submit",{method:"POST",headers:{apikey:PUBLISHABLE_KEY},body:outgoing});
   const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(result.error||"No fue posible enviar la propiedad.");
-  form.reset();statusBox.className="ok";statusBox.textContent="¡Recibimos tu propiedad! Nuestro equipo la revisará y te contactará. Folio: "+result.submission_id;
- }catch(error){statusBox.className="err";statusBox.textContent=error.message||"Error de conexión. Intenta de nuevo."}
- finally{statusBox.style.display="block";button.disabled=false;button.textContent="ENVIAR PROPIEDAD"}
+  if(!response.ok)throw new Error(result.error||"No fue posible enviar la propiedad. Tus datos siguen guardados en este dispositivo.");
+  localStorage.removeItem(DRAFT_KEY);
+  form.reset();updateAdvisorLogoField();
+  statusBox.className="ok";
+  statusBox.textContent="¡Recibimos tu propiedad! Nuestro equipo la revisará y te contactará. Folio: "+result.submission_id;
+ }catch(error){
+  statusBox.className="err";
+  statusBox.textContent=(error.message||"Error de conexión.")+" Tu borrador se conserva para que no tengas que empezar de nuevo.";
+ }finally{
+  statusBox.style.display="block";button.disabled=false;button.textContent="ENVIAR PROPIEDAD";
+ }
 });
 </script>
 <script src="./market-analytics.js" defer></script>

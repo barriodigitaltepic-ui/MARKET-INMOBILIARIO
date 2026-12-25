@@ -49,39 +49,38 @@ jobs:
           from PIL import Image
           from pathlib import Path
 
-          source = Image.open("images/icon-512.png").convert("RGBA")
+          source_path = Path("images/icon-512.png")
+          if not source_path.is_file():
+              raise SystemExit("Official source icon images/icon-512.png is missing")
+          source = Image.open(source_path).convert("RGBA")
+          if source.width < 192 or source.height < 192:
+              raise SystemExit("Official source icon is too small")
+
           assets = Path("assets")
           assets.mkdir(exist_ok=True)
 
-          # Full-resolution source for legacy launcher icons.
           icon = source.resize((1024, 1024), Image.Resampling.LANCZOS)
           icon.save(assets / "icon-only.png")
 
-          # Adaptive icon foreground: transparent canvas with the official
-          # mark kept inside Android's safe central area.
           foreground = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
           mark = source.copy()
           mark.thumbnail((680, 680), Image.Resampling.LANCZOS)
           foreground.alpha_composite(mark, ((1024 - mark.width) // 2, (1024 - mark.height) // 2))
           foreground.save(assets / "icon-foreground.png")
 
-          # Adaptive icon background using the app's dark brand color.
           Image.new("RGB", (1024, 1024), "#0a0a0a").save(assets / "icon-background.png")
 
-          # Android splash source at the required 2732px square resolution.
-          splash = Image.new("RGB", (2732, 2732), "#0a0a0a")
+          splash = Image.new("RGBA", (2732, 2732), "#0a0a0a")
           splash_mark = source.copy()
           splash_mark.thumbnail((900, 900), Image.Resampling.LANCZOS)
-          splash_rgba = Image.new("RGBA", (2732, 2732), (0, 0, 0, 0))
-          splash_rgba.alpha_composite(splash_mark, ((2732 - splash_mark.width) // 2, (2732 - splash_mark.height) // 2))
-          splash = Image.alpha_composite(splash.convert("RGBA"), splash_rgba).convert("RGB")
-          splash.save(assets / "splash.png")
+          splash.alpha_composite(splash_mark, ((2732 - splash_mark.width) // 2, (2732 - splash_mark.height) // 2))
+          splash.convert("RGB").save(assets / "splash.png")
 
           for name in ("icon-only.png", "icon-foreground.png", "icon-background.png", "splash.png"):
-              file = assets / name
-              if not file.is_file() or file.stat().st_size == 0:
-                  raise SystemExit(f"Missing or empty branded asset: {file}")
-          print("Official icon layers and full-size splash prepared.")
+              path = assets / name
+              if not path.is_file() or path.stat().st_size < 1000:
+                  raise SystemExit(f"Invalid generated branding asset: {path}")
+          print("Official Market Inmobiliario branding assets prepared.")
           PY
 
       - name: Generate Android project
@@ -90,15 +89,61 @@ jobs:
       - name: Generate Android launcher and splash assets
         run: npx capacitor-assets generate --android
 
-      - name: Verify official Android launcher resources
+      - name: Force official launcher icon in Android manifest
         run: |
-          test -s android/app/src/main/res/mipmap-hdpi/ic_launcher.png
-          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-          grep -q "ic_launcher" android/app/src/main/AndroidManifest.xml
-          echo "Android launcher icon resources generated and referenced."
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          if not manifest.is_file():
+              raise SystemExit("AndroidManifest.xml is missing")
+
+          android_ns = "http://schemas.android.com/apk/res/android"
+          ET.register_namespace("android", android_ns)
+          tree = ET.parse(manifest)
+          root = tree.getroot()
+          app = root.find("application")
+          if app is None:
+              raise SystemExit("Manifest has no application element")
+
+          app.set(f"{{{android_ns}}}icon", "@mipmap/ic_launcher")
+          app.set(f"{{{android_ns}}}roundIcon", "@mipmap/ic_launcher_round")
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+
+          required = [
+              "android/app/src/main/res/mipmap-ldpi/ic_launcher.png",
+              "android/app/src/main/res/mipmap-mdpi/ic_launcher.png",
+              "android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
+              "android/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+              "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+              "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+              "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+              "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+          ]
+          for item in required:
+              path = Path(item)
+              if not path.is_file() or path.stat().st_size == 0:
+                  raise SystemExit(f"Missing official launcher resource: {item}")
+
+          text = manifest.read_text()
+          if 'android:icon="@mipmap/ic_launcher"' not in text:
+              raise SystemExit("Manifest does not explicitly reference official launcher icon")
+          if 'android:roundIcon="@mipmap/ic_launcher_round"' not in text:
+              raise SystemExit("Manifest does not explicitly reference official round launcher icon")
+          print("Manifest explicitly points to generated official launcher icons.")
+          PY
 
       - name: Sync Capacitor
         run: npx cap sync android
+
+      - name: Re-verify launcher after Capacitor sync
+        run: |
+          grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:roundIcon="@mipmap/ic_launcher_round"' android/app/src/main/AndroidManifest.xml
+          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          echo "Official launcher references survived Capacitor sync."
 
       - name: Build debug APK
         run: |
@@ -120,7 +165,7 @@ jobs:
           p = Path("android/app/build.gradle")
           s = p.read_text()
           s += """
-          
+
           android {
               signingConfigs {
                   release {

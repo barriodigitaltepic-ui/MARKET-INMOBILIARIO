@@ -1,0 +1,129 @@
+name: Market Inmobiliario Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "package.json"
+      - "capacitor.config.ts"
+      - "assets/**"
+      - "www/**"
+      - "images/icon-192.png"
+      - "images/icon-512.png"
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Prepare official branded assets
+        run: |
+          mkdir -p assets www
+          cp images/icon-512.png assets/icon-only.png
+          cp images/icon-512.png assets/splash.png
+          test -s images/icon-192.png
+          test -s images/icon-512.png
+
+      - name: Generate Android launcher and splash assets
+        run: npx capacitor-assets generate --android
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build debug APK
+        run: |
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Build signed release APK when signing secrets exist
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.KEYSTORE_PASSWORD != '' && secrets.KEY_ALIAS != '' && secrets.KEY_PASSWORD != '' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/market-inmobiliario-release.jks
+          cat >> android/gradle.properties <<'EOF'
+          MARKET_STORE_FILE=market-inmobiliario-release.jks
+          MARKET_STORE_PASSWORD=$KEYSTORE_PASSWORD
+          MARKET_KEY_ALIAS=$KEY_ALIAS
+          MARKET_KEY_PASSWORD=$KEY_PASSWORD
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          block = """
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file(MARKET_STORE_FILE)
+                      storePassword MARKET_STORE_PASSWORD
+                      keyAlias MARKET_KEY_ALIAS
+                      keyPassword MARKET_KEY_PASSWORD
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          }
+          """
+          s += "\n" + block
+          p.write_text(s)
+          PY
+          cd android
+          ./gradlew assembleRelease
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-inmobiliario-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload signed release APK
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.KEYSTORE_PASSWORD != '' && secrets.KEY_ALIAS != '' && secrets.KEY_PASSWORD != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-inmobiliario-signed-release
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Report signing status
+        if: always()
+        run: |
+          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+            echo "Release signing secrets detected."
+          else
+            echo "Release signing secrets are not configured. Only the debug APK will be produced."
+          fi

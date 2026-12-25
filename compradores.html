@@ -46,7 +46,7 @@ footer a{color:#d4af37;text-decoration:none}
 </head>
 <body>
 <header>
-<a href="./">← Market Inmobiliario</a>
+<a href="./" data-market-back>← Market Inmobiliario</a>
 <strong>Solicitud de búsqueda</strong>
 </header>
 <main>
@@ -127,6 +127,44 @@ const status = document.getElementById("status");
 const results = document.getElementById("results");
 const exactContainer = document.getElementById("exactResults");
 const similarContainer = document.getElementById("similarResults");
+const BUYER_DRAFT_KEY="market_buyer_request_draft_v1";
+function saveBuyerDraft(){
+  const draft={};
+  for(const element of form.elements){
+    if(!element.name||element.type==="file"||element.name==="website")continue;
+    if(element.type==="checkbox")draft[element.name]=element.checked;
+    else if(element.type==="radio"){if(element.checked)draft[element.name]=element.value;}
+    else draft[element.name]=element.value;
+  }
+  draft.property_types=[...document.querySelectorAll('#propertyTypes input:checked')].map(el=>el.value);
+  try{localStorage.setItem(BUYER_DRAFT_KEY,JSON.stringify(draft));}catch(error){console.warn("No se pudo guardar el borrador",error);}
+}
+function restoreBuyerDraft(){
+  try{
+    const draft=JSON.parse(localStorage.getItem(BUYER_DRAFT_KEY)||"{}");
+    for(const element of form.elements){
+      if(!element.name||element.type==="file"||!(element.name in draft))continue;
+      if(element.type==="checkbox")element.checked=Boolean(draft[element.name]);
+      else if(element.type==="radio")element.checked=element.value===draft[element.name];
+      else element.value=draft[element.name];
+    }
+    if(Array.isArray(draft.property_types)){
+      document.querySelectorAll('#propertyTypes input[type="checkbox"]').forEach(el=>el.checked=draft.property_types.includes(el.value));
+    }
+    if(Object.keys(draft).length)status.textContent="Recuperamos tus respuestas guardadas. Puedes continuar donde te quedaste.";
+  }catch(error){console.warn("No se pudo recuperar el borrador",error);}
+}
+form.addEventListener("input",saveBuyerDraft);
+form.addEventListener("change",saveBuyerDraft);
+window.addEventListener("pagehide",saveBuyerDraft);
+restoreBuyerDraft();
+document.querySelector("[data-market-back]")?.addEventListener("click",event=>{
+  const referrer=document.referrer;
+  if(history.length>1&&referrer){
+    try{if(new URL(referrer).origin===location.origin){event.preventDefault();history.back();}}catch{}
+  }
+});
+
 
 document.querySelectorAll('#propertyTypes input[type="checkbox"]').forEach((input) => {
   input.addEventListener("change", () => {
@@ -219,6 +257,7 @@ form.addEventListener("submit", async (event) => {
     addMatches(similarContainer, "Opciones similares", payload.similar_matches || [],
       "Todavía no hay opciones similares publicadas para estos criterios.");
     results.style.display = "block";
+    localStorage.removeItem(BUYER_DRAFT_KEY);
     status.textContent = "Solicitud registrada. Tu folio es " + payload.request_id + ".";
     if (payload.matching_pending) status.textContent += " La revisión de propiedades quedó pendiente.";
     results.scrollIntoView({ behavior:"smooth", block:"start" });

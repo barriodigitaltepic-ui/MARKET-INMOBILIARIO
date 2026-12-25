@@ -44,8 +44,25 @@ footer a{color:#d4af37;text-decoration:none}
 #searchStatus{color:#e8d99e;text-align:center;margin-top:14px}
 @media(max-width:650px){.search-grid,.routes{grid-template-columns:1fr}.hero{min-height:360px;background-attachment:scroll}.route{min-height:180px}}
 </style>
+<style>
+#entryGate{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#080808,#17130b);display:grid;place-items:center;padding:22px;overflow:auto}
+#entryGate[hidden]{display:none}
+.entry-card{width:min(560px,100%);padding:clamp(24px,5vw,42px);background:#111;border:1px solid #5a4820;border-radius:22px;box-shadow:0 24px 70px #000b}
+.entry-card h1{font-size:clamp(30px,6vw,46px);margin:0 0 8px;text-align:center}
+.entry-card p{text-align:center;color:#cfc7b7;margin:0 0 24px}
+.entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.entry-field{display:flex;flex-direction:column;gap:6px}
+.entry-field.full{grid-column:1/-1}
+.entry-field label{font-size:12px;color:#e5d8b5}
+.entry-field input,.entry-field select{width:100%;padding:13px;border:1px solid #554729;border-radius:9px;background:#080808;color:#fff;font:inherit}
+.entry-submit{width:100%;margin-top:20px;border:0;border-radius:30px;background:#d4af37;color:#080808;padding:15px;font-weight:800;cursor:pointer}
+.publish-cta{margin:0 auto 44px;padding:30px 22px;text-align:center;background:linear-gradient(135deg,#17140d,#090909);border:1px solid #5a4820;border-radius:20px}
+.publish-cta h2{margin:0 0 6px}.publish-cta p{margin:5px 0;color:#e4dccb}
+@media(max-width:560px){.entry-grid{grid-template-columns:1fr}.entry-field.full{grid-column:auto}}
+</style>
 </head>
 <body>
+<section id="entryGate" hidden aria-label="Registro de comprador"><form class="entry-card" id="entryForm"><h1>Bienvenido a Market</h1><p>Registra tus datos una sola vez en este dispositivo para comenzar tu búsqueda.</p><div class="entry-grid"><div class="entry-field full"><label for="entryName">Nombre completo</label><input id="entryName" name="name" autocomplete="name" required maxlength="160"></div><div class="entry-field"><label for="entryEmail">Correo electrónico</label><input id="entryEmail" name="email" type="email" autocomplete="email" required maxlength="254"></div><div class="entry-field"><label for="entryPhone">Teléfono</label><input id="entryPhone" name="phone" type="tel" autocomplete="tel" required maxlength="40"></div><div class="entry-field"><label for="entryBudget">Presupuesto aproximado</label><input id="entryBudget" name="budget" placeholder="Ej. $2,000,000"></div><div class="entry-field"><label for="entryCredit">Tipo de crédito</label><select id="entryCredit" name="credit"><option value="">Por definir / No aplica</option><option>Infonavit</option><option>Fovissste</option><option>Crédito bancario</option><option>Cofinavit</option><option>Recursos propios</option><option>Otro</option></select></div><div class="entry-field full"><label for="entryUrgency">¿Qué tanta urgencia tienes para comprar?</label><select id="entryUrgency" name="urgency" required><option value="">Selecciona</option><option>Inmediata</option><option>En los próximos 30 días</option><option>En 1 a 3 meses</option><option>En 3 a 6 meses</option><option>Estoy explorando opciones</option></select></div></div><button class="entry-submit" type="submit">ENTRAR A MARKET</button></form></section>
 <section class="hero">
 <div class="hero-content">
 <h1>Market Inmobiliario</h1>
@@ -53,6 +70,7 @@ footer a{color:#d4af37;text-decoration:none}
 </div>
 </section>
 <main>
+<section class="publish-cta"><h2>¿QUIERES PUBLICAR TU PROPIEDAD?</h2><p>Inscripción $250 MXN · Mensualidad $200 MXN</p><p>Publica hasta 10 propiedades.</p><a class="btn" href="propietario.html">QUIERO PUBLICAR MI PROPIEDAD</a></section>
 <section class="search-panel">
 <h2 class="section-title">¿Qué estás buscando?</h2>
 <form id="mainSearch">
@@ -70,16 +88,6 @@ footer a{color:#d4af37;text-decoration:none}
 <div class="actions"><button class="btn" type="submit">BUSCAR PROPIEDADES</button></div>
 <p id="searchStatus" role="status"></p>
 </form>
-</section>
-<section class="routes">
-<article class="route">
-<h2>ASESOR</h2><p>Consulta el inventario de propiedades publicadas en Market.</p>
-<a class="btn" href="asesor.html">ENTRAR COMO ASESOR</a>
-</article>
-<article class="route owner">
-<h2>PROPIETARIO</h2><p>Envía los datos de tu inmueble y consulta posteriormente usando sus características.</p>
-<a class="btn" href="subir-propiedad.html">REGISTRAR MI PROPIEDAD</a>
-</article>
 </section>
 <section class="feature">
 <div><h2>Propiedades disponibles</h2><p>Explora las fichas publicadas, revisa fotografías y consulta la información de cada inmueble.</p><a class="btn" href="catalogo.html">EXPLORAR CATÁLOGO</a></div>
@@ -104,5 +112,8 @@ document.getElementById("mainSearch").addEventListener("submit",event=>{
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}
 </script>
 <script src="./market-analytics.js" defer></script>
+<script>
+(()=>{const KEY="market_buyer_session_v1";const gate=document.getElementById("entryGate");let session=null;try{session=JSON.parse(localStorage.getItem(KEY)||"null")}catch{}if(!session||!session.phone){gate.hidden=false}else{gate.hidden=true}document.getElementById("entryForm").addEventListener("submit",e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget).entries());d.created_at=new Date().toISOString();d.device_session=true;localStorage.setItem(KEY,JSON.stringify(d));gate.hidden=true;});})();
+</script>
 </body>
 </html>

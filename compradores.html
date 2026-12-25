@@ -164,6 +164,17 @@ function addMatches(container, title, matches, emptyText) {
     advisor.className = "match-meta";
     advisor.textContent = item.advisor?.display_name ? "Asesor: " + item.advisor.display_name : "";
     card.append(name, meta, advisor);
+    if (item.advisor?.profile_url) {
+      const profile = document.createElement("a");
+      profile.href = item.advisor.profile_url;
+      profile.target = "_blank";
+      profile.rel = "noopener noreferrer";
+      profile.textContent = "Ver perfil del asesor";
+      profile.style.color = "#d4af37";
+      profile.style.fontWeight = "700";
+      profile.style.textDecoration = "none";
+      card.appendChild(profile);
+    }
     container.appendChild(card);
   });
 }

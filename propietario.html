@@ -28,5 +28,46 @@
 <div class="actions"><button type="submit">Enviar datos para revisión</button><span id="status" class="note" role="status"></span></div>
 </form></main>
 <script>
-document.getElementById("ownerForm").addEventListener("submit",event=>{event.preventDefault();const data=new FormData(event.currentTarget);const lines=["Solicitud de propietario directo — Market Inmobiliario",""];for(const [key,value] of data.entries()){if(String(value).trim())lines.push(key+": "+String(value).trim());}const url="https://wa.me/523221340289?text="+encodeURIComponent(lines.join("\n"));document.getElementById("status").textContent="Se abrirá WhatsApp para que revises y envíes tu solicitud.";window.location.href=url;});
+const ownerForm=document.getElementById("ownerForm");
+const OWNER_DRAFT_KEY="market_owner_property_draft_v1";
+function saveOwnerDraft(){
+  const draft={};
+  for(const element of ownerForm.elements){
+    if(!element.name||element.type==="file")continue;
+    if(element.type==="checkbox")draft[element.name]=element.checked;
+    else draft[element.name]=element.value;
+  }
+  try{localStorage.setItem(OWNER_DRAFT_KEY,JSON.stringify(draft));}catch(error){console.warn("No se pudo guardar el borrador",error);}
+}
+function restoreOwnerDraft(){
+  try{
+    const draft=JSON.parse(localStorage.getItem(OWNER_DRAFT_KEY)||"{}");
+    for(const element of ownerForm.elements){
+      if(!element.name||!(element.name in draft))continue;
+      if(element.type==="checkbox")element.checked=Boolean(draft[element.name]);
+      else element.value=draft[element.name];
+    }
+    if(Object.keys(draft).length)document.getElementById("status").textContent="Recuperamos tus datos guardados. Puedes continuar donde te quedaste.";
+  }catch(error){console.warn("No se pudo recuperar el borrador",error);}
+}
+ownerForm.addEventListener("input",saveOwnerDraft);
+ownerForm.addEventListener("change",saveOwnerDraft);
+window.addEventListener("pagehide",saveOwnerDraft);
+restoreOwnerDraft();
+document.querySelector("[data-market-back]")?.addEventListener("click",event=>{
+  const referrer=document.referrer;
+  if(history.length>1&&referrer){
+    try{if(new URL(referrer).origin===location.origin){event.preventDefault();history.back();}}catch{}
+  }
+});
+ownerForm.addEventListener("submit",event=>{
+  event.preventDefault();
+  saveOwnerDraft();
+  const data=new FormData(event.currentTarget);
+  const lines=["Solicitud de propietario directo — Market Inmobiliario",""];
+  for(const [key,value] of data.entries()){if(String(value).trim())lines.push(key+": "+String(value).trim());}
+  const url="https://wa.me/523221340289?text="+encodeURIComponent(lines.join("\n"));
+  document.getElementById("status").textContent="Se abrirá WhatsApp para que revises y envíes tu solicitud. Tus datos quedarán guardados si regresas.";
+  window.location.href=url;
+});
 </script></body></html>

@@ -66,7 +66,7 @@ jobs:
       - name: Configure permanent release signing
         if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.KEYSTORE_PASSWORD != '' && env.KEY_ALIAS != '' && env.KEY_PASSWORD != '' }}
         run: |
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/market-inmobiliario-release.jks
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/market-inmobiliario-release.jks
           cat >> android/gradle.properties <<EOF
           MARKET_STORE_FILE=market-inmobiliario-release.jks
           MARKET_STORE_PASSWORD=$KEYSTORE_PASSWORD

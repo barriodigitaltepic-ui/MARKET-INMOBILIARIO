@@ -1,7 +1,7 @@
-const CACHE_NAME = "market-inmobiliario-v9";
+const CACHE_NAME = "market-inmobiliario-v10";
 const CACHE_PREFIX = "market-inmobiliario-";
 const ARCHIVOS = [
-  "./","./index.html","./inmobiliarias.html","./asesores.html",
+  "./","./index.html","./publicar.html","./inmobiliarias.html","./asesores.html",
   "./compradores.html","./subir-propiedad.html","./propietario.html","./asesor.html","./catalogo.html",
   "./manifest.webmanifest","./asesores/index.json",
   "./asesores/rodrigo-maldonado/index.json","./asesores/rodrigo-maldonado/propiedades/plantilla-propiedad.json",

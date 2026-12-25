@@ -1,4 +1,4 @@
-const CACHE_NAME = "market-inmobiliario-v8";
+const CACHE_NAME = "market-inmobiliario-v9";
 const CACHE_PREFIX = "market-inmobiliario-";
 const ARCHIVOS = [
   "./","./index.html","./inmobiliarias.html","./asesores.html",

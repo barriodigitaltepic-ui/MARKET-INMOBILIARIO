@@ -14,7 +14,7 @@
  let properties=[],refreshing=false,lastSuccess=0;
  if(only){heading.textContent="Mis propiedades";intro.textContent="Inventario publicado y vinculado exclusivamente a la carpeta de este asesor.";q.placeholder="Buscar en mis propiedades…";}
  const value=v=>v&&typeof v==="object"?(v.monto!=null?new Intl.NumberFormat("es-MX").format(v.monto)+" "+(v.moneda||"MXN"):[v.ciudad,v.estado,v.zona].filter(Boolean).join(", ")):v;
- const isPublished=p=>p.publicada===true||p.estado==="published"||p.status==="published";
+ 
  function norm(v){return String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
  function render(){
   root.replaceChildren();
@@ -44,15 +44,19 @@
   if(refreshing)return;
   refreshing=true;refreshButton.disabled=true;refreshButton.textContent="Actualizando…";syncStatus.textContent="Consultando inventarios publicados…";
   try{
-   const directory=await fetch("asesores/index.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("No se pudo consultar el directorio de asesores.");return r.json();});
-   const entries=(directory.asesores||[]).filter(x=>x.conectado===true&&(!only||x.id===only));
-   if(only&&!entries.length)throw Error("No se encontró una carpeta conectada para este asesor.");
-   const updated=[];
-   for(const entry of entries){
-    const data=await fetch(entry.catalogo,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("No se pudo consultar el inventario de "+entry.id+".");return r.json();});
-    if(data.conectado===false)continue;
-    for(const p of data.propiedades||[])if(isPublished(p))updated.push({...p,_advisor:data.asesor||{},_advisorId:entry.id,_folder:entry.catalogo});
-   }
+   const response=await fetch("https://yzpcvzmunxhykgbjncml.supabase.co/functions/v1/market-public-catalog",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("No se pudo consultar el catálogo público.");return r.json();});
+   if(response.ok!==true||!Array.isArray(response.items))throw Error(response.error||"Respuesta inválida del catálogo.");
+   const updated=response.items.filter(p=>!only||norm(p.advisor_slug)===norm(only)).map(p=>({
+    ...p,
+    titulo:p.title,
+    tipo:p.property_type,
+    operacion:p.operation,
+    ubicacion:{ciudad:p.city,estado:p.state,zona:p.zone},
+    precio:{monto:p.price_amount,moneda:p.currency||"MXN"},
+    descripcion:p.description||"",
+    _advisor:{nombre:p.advisor_name||"Anunciante"},
+    enlace:p.source_url||""
+   }));
    properties=updated;lastSuccess=Date.now();render();
    syncStatus.textContent="Inventario actualizado: "+new Date(lastSuccess).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
   }catch(error){

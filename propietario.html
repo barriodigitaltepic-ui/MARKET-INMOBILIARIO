@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#f4f1e8;font-family:'Montserrat',sans-serif;line-height:1.6}main{width:min(900px,92%);margin:42px auto 70px}a{color:#d4af37;text-decoration:none}h1,h2{font-family:'Playfair Display',serif;color:#d4af37}h1{font-size:clamp(34px,6vw,52px)}.intro{color:#c9c2b2}form{background:#141414;border:1px solid #403722;border-radius:18px;padding:clamp(18px,4vw,34px)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field{display:flex;flex-direction:column;gap:7px}.full{grid-column:1/-1}label{font-size:13px;color:#e6dfce;font-weight:600}input,select,textarea{width:100%;border:1px solid #51472e;border-radius:9px;background:#090909;color:#fff;padding:13px;font:inherit}textarea{min-height:95px}button{border:0;border-radius:28px;background:#d4af37;color:#080808;font-weight:700;padding:15px 24px;font:inherit;cursor:pointer;margin-top:22px}.note{font-size:12px;color:#aaa}.actions{display:flex;gap:18px;align-items:center;flex-wrap:wrap}@media(max-width:620px){.grid{grid-template-columns:1fr}}
 </style></head>
-<body><main><a href="./">← Market Inmobiliario</a><h1>Ofrece tu propiedad directamente</h1><p class="intro">Cuéntanos sobre tu inmueble. La información y las fotografías se enviarán para revisión y publicación; este formulario no publica ni modifica propiedades automáticamente.</p>
+<body><main><a href="./" data-market-back>← Market Inmobiliario</a><h1>Ofrece tu propiedad directamente</h1><p class="intro">Cuéntanos sobre tu inmueble. La información y las fotografías se enviarán para revisión y publicación; este formulario no publica ni modifica propiedades automáticamente.</p>
 <form id="ownerForm"><div class="grid">
 <div class="field"><label for="name">Nombre completo *</label><input id="name" name="Nombre" required maxlength="160"></div>
 <div class="field"><label for="phone">Celular *</label><input id="phone" name="Celular" type="tel" required maxlength="40"></div>
@@ -17,7 +17,7 @@
 <div class="field"><label for="operation">¿Qué deseas hacer? *</label><select id="operation" name="Operación" required><option value="">Selecciona</option><option>Vender</option><option>Rentar</option></select></div>
 <div class="field"><label for="price">Precio solicitado</label><input id="price" name="Precio solicitado" maxlength="100" placeholder="Ej. $2,500,000 MXN"></div>
 <div class="field"><label for="bedrooms">Recámaras</label><input id="bedrooms" name="Recámaras" type="number" min="0"></div>
-<div class="field"><label for="bathrooms">Baños</label><input id="bathrooms" name="Baños" type="number" min="0"></div>
+<div class="field"><label for="bathrooms">Baños</label><input id="bathrooms" name="Baños" type="number" min="0" max="50" step="0.5" inputmode="decimal" placeholder="Ej. 2.5"></div>
 <div class="field"><label for="levels">Niveles / plantas</label><input id="levels" name="Niveles" type="number" min="0"></div>
 <div class="field"><label for="area">Superficie y medidas</label><input id="area" name="Superficie y medidas" maxlength="160"></div>
 <div class="field full"><label for="features">Características, servicios y descripción</label><textarea id="features" name="Características"></textarea></div>

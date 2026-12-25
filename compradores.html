@@ -128,6 +128,8 @@ const results = document.getElementById("results");
 const exactContainer = document.getElementById("exactResults");
 const similarContainer = document.getElementById("similarResults");
 const BUYER_DRAFT_KEY="market_buyer_request_draft_v1";
+const buyerSession=(()=>{try{return JSON.parse(localStorage.getItem("market_buyer_session_v1")||"null")}catch{return null}})();
+if(!buyerSession||!buyerSession.phone){location.replace("./");}
 function saveBuyerDraft(){
   const draft={};
   for(const element of form.elements){
@@ -164,8 +166,12 @@ if(incoming.get("from_main")==="1"){
  const map={full_name:"full_name",phone:"phone",email:"email",budget_text:"budget_text",location:"location",credit_type:"credit_type",needs:"needs"};
  for(const [param,id] of Object.entries(map)){const value=incoming.get(param);if(value!==null&&value!=="")document.getElementById(id).value=value;}
  if(incoming.get("resources")==="Recursos propios")document.getElementById("credit_type").value="Recursos propios";
- const requestedType=incoming.get("property_type");
- if(requestedType){const option=[...document.querySelectorAll('#propertyTypes input')].find(el=>el.value===requestedType);if(option)option.checked=true;}
+ const requestedTypes=[incoming.get("property_type"),incoming.get("property_type_2")].filter(Boolean);
+ requestedTypes.forEach(requestedType=>{const option=[...document.querySelectorAll('#propertyTypes input')].find(el=>el.value===requestedType);if(option)option.checked=true;});
+ const purpose=incoming.get("purpose");
+ if(purpose==="Inversión")document.getElementById("objective").value="Invertir";
+ else if(purpose)document.getElementById("objective").value="Comprar";
+ const needsFromSearch=incoming.get("needs");if(needsFromSearch)document.getElementById("needs").value=needsFromSearch;
  document.getElementById("objective").value="Comprar";
  status.textContent="Completamos el formulario con los datos de tu búsqueda inicial. Revisa y envía para consultar coincidencias.";
  saveBuyerDraft();

@@ -170,9 +170,8 @@ if(incoming.get("from_main")==="1"){
  requestedTypes.forEach(requestedType=>{const option=[...document.querySelectorAll('#propertyTypes input')].find(el=>el.value===requestedType);if(option)option.checked=true;});
  const purpose=incoming.get("purpose");
  if(purpose==="Inversión")document.getElementById("objective").value="Invertir";
- else if(purpose)document.getElementById("objective").value="Comprar";
+ else if(purpose==="Primera vivienda"||purpose==="Segunda vivienda")document.getElementById("objective").value="Comprar";
  const needsFromSearch=incoming.get("needs");if(needsFromSearch)document.getElementById("needs").value=needsFromSearch;
- document.getElementById("objective").value="Comprar";
  status.textContent="Completamos el formulario con los datos de tu búsqueda inicial. Revisa y envía para consultar coincidencias.";
  saveBuyerDraft();
 }

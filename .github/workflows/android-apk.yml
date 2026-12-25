@@ -70,7 +70,7 @@ jobs:
 
           foreground = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
           mark = source.copy()
-          mark.thumbnail((680, 680), Image.Resampling.LANCZOS)
+          mark.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
           foreground.alpha_composite(mark, ((1024 - mark.width) // 2, (1024 - mark.height) // 2))
           foreground.save(assets / "icon-foreground.png")
 

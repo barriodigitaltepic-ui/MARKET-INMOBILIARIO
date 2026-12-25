@@ -9,6 +9,11 @@ on:
       - "assets/**"
       - "www/**"
       - "catalogo.html"
+      - "index.html"
+      - "compradores.html"
+      - "propietario.html"
+      - "manifest.webmanifest"
+      - "service-worker.js"
       - "images/icon-192.png"
       - "images/icon-512.png"
       - ".github/workflows/android-apk.yml"
@@ -73,7 +78,7 @@ jobs:
 
           splash = Image.new("RGBA", (2732, 2732), "#0a0a0a")
           splash_mark = source.copy()
-          splash_mark.thumbnail((900, 900), Image.Resampling.LANCZOS)
+          splash_mark.thumbnail((1500, 1500), Image.Resampling.LANCZOS)
           splash.alpha_composite(splash_mark, ((2732 - splash_mark.width) // 2, (2732 - splash_mark.height) // 2))
           splash.convert("RGB").save(assets / "splash.png")
 

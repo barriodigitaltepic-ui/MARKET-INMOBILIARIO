@@ -2,18 +2,70 @@
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a0a0a"><title>Buscador de propiedades | Market Inmobiliario</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#f4f1e8;font-family:'Montserrat',sans-serif;line-height:1.6}main{width:min(1120px,92%);margin:42px auto 70px}h1,h2,h3{font-family:'Playfair Display',serif;color:#d4af37}h1{font-size:clamp(34px,6vw,52px)}a{color:#d4af37}.intro{color:#c9c2b2}.filters,.card{background:#141414;border:1px solid #403722;border-radius:16px;padding:20px}.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}.filters label{font-size:12px;color:#c9c2b2}.filters input,.filters select{width:100%;padding:12px;background:#090909;color:#fff;border:1px solid #51472e;border-radius:8px;font:inherit;margin-top:6px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.card h2{margin-top:0}.meta,.muted{color:#bcb4a4;font-size:13px}.card .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}.card .actions a{font-weight:700;text-decoration:none;border:1px solid #806b34;padding:9px 13px;border-radius:24px}.empty{color:#c9c2b2;padding:24px 0}@media(max-width:700px){.filters{grid-template-columns:1fr}}
+*{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#f4f1e8;font-family:'Montserrat',sans-serif;line-height:1.6}main{width:min(1120px,92%);margin:42px auto 70px}h1,h2,h3{font-family:'Playfair Display',serif;color:#d4af37}h1{font-size:clamp(34px,6vw,52px)}a{color:#d4af37}.intro{color:#c9c2b2}.filters,.card{background:#141414;border:1px solid #403722;border-radius:16px;padding:20px}.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}.filters label{font-size:12px;color:#c9c2b2}.filters input,.filters select{width:100%;padding:12px;background:#090909;color:#fff;border:1px solid #51472e;border-radius:8px;font:inherit;margin-top:6px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.card h2{margin-top:0}.meta,.muted{color:#bcb4a4;font-size:13px}.card .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}.card .actions a{font-weight:700;text-decoration:none;border:1px solid #806b34;padding:9px 13px;border-radius:24px}.empty{color:#c9c2b2;padding:24px 0}.inventory-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 18px}.inventory-tools button{background:#17140c;color:#d4af37;border:1px solid #806b34;border-radius:24px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}.inventory-tools button:disabled{opacity:.55;cursor:wait}#sync-status{font-size:12px;color:#bcb4a4}@media(max-width:700px){.filters{grid-template-columns:1fr}}
 </style></head><body><main><a href="./" data-market-back>← Market Inmobiliario</a><h1 id="heading">Buscador de propiedades</h1><p class="intro" id="intro">Consulta los inventarios conectados de los asesores. Cada ficha conserva su vínculo con la carpeta de origen.</p>
 <section class="filters" aria-label="Filtros de búsqueda"><label>Palabra o ubicación<input id="q" type="search" placeholder="Zona, ciudad, desarrollo..."></label><label>Tipo de propiedad<select id="type"><option value="">Todos los tipos</option><option>Casa</option><option>Departamento</option><option>Terreno</option><option>Local comercial</option><option>Bodega</option><option>Desarrollo / preventa</option></select></label><label>Operación<select id="operation"><option value="">Venta y renta</option><option value="sale">Venta</option><option value="rent">Renta</option></select></label></section>
-<p id="count" class="muted" aria-live="polite"></p><section class="grid" id="items"></section></main>
+<div class="inventory-tools"><button id="refresh-inventory" type="button">Actualizar propiedades</button><span id="sync-status" role="status" aria-live="polite">Consultando inventario…</span></div><p id="count" class="muted" aria-live="polite"></p><section class="grid" id="items"></section></main>
 <script>
-(async()=>{const params=new URLSearchParams(location.search),only=params.get("asesor"),root=document.getElementById("items"),q=document.getElementById("q"),type=document.getElementById("type"),operation=document.getElementById("operation");const heading=document.getElementById("heading"),intro=document.getElementById("intro");let properties=[];if(only){heading.textContent="Mis propiedades";intro.textContent="Inventario publicado y vinculado exclusivamente a la carpeta de este asesor.";q.placeholder="Buscar en mis propiedades…";}
-const value=v=>v&&typeof v==="object"?(v.monto!=null?new Intl.NumberFormat("es-MX").format(v.monto)+" "+(v.moneda||"MXN"):[v.ciudad,v.estado,v.zona].filter(Boolean).join(", ")):v;
-const isPublished=p=>p.publicada===true||p.estado==="published"||p.status==="published";
-try{const directory=await fetch("asesores/index.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("directorio");return r.json()});const entries=(directory.asesores||[]).filter(x=>x.conectado===true&&(!only||x.id===only));if(only&&!entries.length)throw Error("asesor");for(const entry of entries){const data=await fetch(entry.catalogo,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("subíndice "+entry.id);return r.json()});if(data.conectado===false)continue;for(const p of data.propiedades||[]){if(!isPublished(p))continue;properties.push({...p,_advisor:data.asesor||{},_advisorId:entry.id,_folder:entry.catalogo});}}render();}catch(e){root.textContent=only?"No se encontró una carpeta conectada para este asesor.":"No fue posible cargar uno de los índices de asesores. Revisa la conexión del directorio.";}
-function norm(v){return String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
-function render(){root.replaceChildren();const term=norm(q.value);const filtered=properties.filter(p=>{const loc=value(p.ubicacion||p.location),text=norm([p.titulo,p.title,p.tipo,p.property_type,loc,p.descripcion,p.description,p._advisor.nombre].join(" "));const op=norm(p.operacion||p.operation),wanted=operation.value;return(!term||text.includes(term))&&(!type.value||norm(p.tipo||p.property_type)===norm(type.value))&&(!wanted||(wanted==="sale"?/(venta|vender|sale|compra)/.test(op):/(renta|rentar|rent)/.test(op)));});document.getElementById("count").textContent=filtered.length+" propiedades publicadas en los inventarios conectados.";if(!filtered.length){const p=document.createElement("p");p.className="empty";p.textContent=properties.length?"No encontramos propiedades con esos filtros. Prueba otra búsqueda.":"Aún no hay propiedades publicadas en este inventario.";root.append(p);return;}for(const property of filtered){const card=document.createElement("article");card.className="card";const title=document.createElement("h2");title.textContent=property.titulo||property.title||"Propiedad";const meta=document.createElement("p");meta.className="meta";meta.textContent=[property.tipo||property.property_type,property.operacion||property.operation,value(property.ubicacion||property.location),value(property.precio||property.price)].filter(Boolean).join(" · ");const desc=document.createElement("p");desc.textContent=property.descripcion||property.description||"";const advisor=document.createElement("p");advisor.className="muted";advisor.textContent="Asesor: "+(property._advisor.nombre||"No especificado");const actions=document.createElement("div");actions.className="actions";const listing=property.enlace||property.url||property.publicacion||property.public_url;if(listing){const a=document.createElement("a");a.href=listing;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ver publicación";actions.append(a);}const profile=property._advisor.perfil||property._advisor.profile_url;if(profile){const a=document.createElement("a");a.href=profile;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ver perfil del asesor";actions.append(a);}card.append(title,meta,desc,advisor,actions);root.append(card);}}
-[q,type,operation].forEach(el=>el.addEventListener(el===q?"input":"change",render));})();
+(async()=>{
+ const params=new URLSearchParams(location.search),only=params.get("asesor");
+ const root=document.getElementById("items"),q=document.getElementById("q"),type=document.getElementById("type"),operation=document.getElementById("operation");
+ const heading=document.getElementById("heading"),intro=document.getElementById("intro"),refreshButton=document.getElementById("refresh-inventory"),syncStatus=document.getElementById("sync-status");
+ let properties=[],refreshing=false,lastSuccess=0;
+ if(only){heading.textContent="Mis propiedades";intro.textContent="Inventario publicado y vinculado exclusivamente a la carpeta de este asesor.";q.placeholder="Buscar en mis propiedades…";}
+ const value=v=>v&&typeof v==="object"?(v.monto!=null?new Intl.NumberFormat("es-MX").format(v.monto)+" "+(v.moneda||"MXN"):[v.ciudad,v.estado,v.zona].filter(Boolean).join(", ")):v;
+ const isPublished=p=>p.publicada===true||p.estado==="published"||p.status==="published";
+ function norm(v){return String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
+ function render(){
+  root.replaceChildren();
+  const term=norm(q.value);
+  const filtered=properties.filter(p=>{
+   const loc=value(p.ubicacion||p.location),text=norm([p.titulo,p.title,p.tipo,p.property_type,loc,p.descripcion,p.description,p._advisor.nombre].join(" "));
+   const op=norm(p.operacion||p.operation),wanted=operation.value;
+   return(!term||text.includes(term))&&(!type.value||norm(p.tipo||p.property_type)===norm(type.value))&&(!wanted||(wanted==="sale"?/(venta|vender|sale|compra)/.test(op):/(renta|rentar|rent)/.test(op)));
+  });
+  document.getElementById("count").textContent=filtered.length+" propiedades publicadas en los inventarios conectados.";
+  if(!filtered.length){const p=document.createElement("p");p.className="empty";p.textContent=properties.length?"No encontramos propiedades con esos filtros. Prueba otra búsqueda.":"Aún no hay propiedades publicadas en este inventario.";root.append(p);return;}
+  for(const property of filtered){
+   const card=document.createElement("article");card.className="card";
+   const title=document.createElement("h2");title.textContent=property.titulo||property.title||"Propiedad";
+   const meta=document.createElement("p");meta.className="meta";meta.textContent=[property.tipo||property.property_type,property.operacion||property.operation,value(property.ubicacion||property.location),value(property.precio||property.price)].filter(Boolean).join(" · ");
+   const desc=document.createElement("p");desc.textContent=property.descripcion||property.description||"";
+   const advisor=document.createElement("p");advisor.className="muted";advisor.textContent="Asesor: "+(property._advisor.nombre||"No especificado");
+   const actions=document.createElement("div");actions.className="actions";
+   const listing=property.enlace||property.url||property.publicacion||property.public_url;
+   if(listing){const a=document.createElement("a");a.href=listing;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ver publicación";actions.append(a);}
+   const profile=property._advisor.perfil||property._advisor.profile_url;
+   if(profile){const a=document.createElement("a");a.href=profile;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ver perfil del asesor";actions.append(a);}
+   card.append(title,meta,desc,advisor,actions);root.append(card);
+  }
+ }
+ async function loadInventory(){
+  if(refreshing)return;
+  refreshing=true;refreshButton.disabled=true;refreshButton.textContent="Actualizando…";syncStatus.textContent="Consultando inventarios publicados…";
+  try{
+   const directory=await fetch("asesores/index.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("No se pudo consultar el directorio de asesores.");return r.json();});
+   const entries=(directory.asesores||[]).filter(x=>x.conectado===true&&(!only||x.id===only));
+   if(only&&!entries.length)throw Error("No se encontró una carpeta conectada para este asesor.");
+   const updated=[];
+   for(const entry of entries){
+    const data=await fetch(entry.catalogo,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("No se pudo consultar el inventario de "+entry.id+".");return r.json();});
+    if(data.conectado===false)continue;
+    for(const p of data.propiedades||[])if(isPublished(p))updated.push({...p,_advisor:data.asesor||{},_advisorId:entry.id,_folder:entry.catalogo});
+   }
+   properties=updated;lastSuccess=Date.now();render();
+   syncStatus.textContent="Inventario actualizado: "+new Date(lastSuccess).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
+  }catch(error){
+   syncStatus.textContent=properties.length?"No se pudo actualizar. Se conserva el inventario anterior.":(error.message||"No fue posible cargar el inventario.");
+   if(!properties.length)root.textContent=error.message||"No fue posible cargar el inventario. Revisa la conexión del directorio.";
+  }finally{refreshing=false;refreshButton.disabled=false;refreshButton.textContent="Actualizar propiedades";}
+ }
+ [q,type,operation].forEach(el=>el.addEventListener(el===q?"input":"change",render));
+ refreshButton.addEventListener("click",loadInventory);
+ await loadInventory();
+ window.setInterval(()=>{if(document.visibilityState==="visible")loadInventory();},60000);
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-lastSuccess>60000)loadInventory();});
+})();
 </script><script src="./market-analytics.js" defer></script>
 <script>
 document.querySelectorAll("[data-market-back]").forEach(link=>link.addEventListener("click",event=>{

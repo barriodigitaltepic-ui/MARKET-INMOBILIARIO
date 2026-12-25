@@ -8,6 +8,7 @@ on:
       - "capacitor.config.ts"
       - "assets/**"
       - "www/**"
+      - "catalogo.html"
       - "images/icon-192.png"
       - "images/icon-512.png"
       - ".github/workflows/android-apk.yml"

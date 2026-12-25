@@ -34,7 +34,7 @@
    const advisor=document.createElement("p");advisor.className="muted";advisor.textContent="Asesor: "+(property._advisor.nombre||"No especificado");
    const actions=document.createElement("div");actions.className="actions";
    const listing=property.enlace||property.url||property.publicacion||property.public_url;
-   if(listing){const a=document.createElement("a");a.href=listing;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ver publicación";actions.append(a);}
+   if(listing){try{const safeUrl=new URL(listing);if(["http:","https:"].includes(safeUrl.protocol)){const a=document.createElement("a");a.href=safeUrl.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ver publicación";actions.append(a);}}catch{}}
    const profile=property._advisor.perfil||property._advisor.profile_url;
    if(profile){const a=document.createElement("a");a.href=profile;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ver perfil del asesor";actions.append(a);}
    card.append(title,meta,desc,advisor,actions);root.append(card);

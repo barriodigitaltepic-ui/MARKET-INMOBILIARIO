@@ -36,6 +36,6 @@ document.getElementById("publishForm").addEventListener("submit",event=>{
  event.preventDefault();
  const d=Object.fromEntries(new FormData(event.currentTarget).entries());
  const msg=["Hola, quiero publicar mi propiedad en MARKET INMOBILIARIO.","","Nombre: "+d.name,"Teléfono: "+d.phone,"Correo: "+d.email,"","Entiendo el esquema: inscripción $250 MXN, mensualidad $200 MXN y hasta 10 propiedades.","Quedo pendiente de los siguientes pasos."].join("\n");
- location.href="https://wa.me/?text="+encodeURIComponent(msg);
+ location.href="https://wa.me/523221340289?text="+encodeURIComponent(msg);
 });
 </script></body></html>

@@ -1,19 +1,40 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a0a0a"><title>Consulta para asesores | Market Inmobiliario</title>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0a0a"><title>Acceso de consulta para asesores | Market</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#f4f1e8;font-family:'Montserrat',sans-serif;line-height:1.6}main{width:min(760px,92%);margin:48px auto}.panel{background:#141414;border:1px solid #403722;border-radius:18px;padding:clamp(20px,4vw,34px)}h1,h2{font-family:'Playfair Display',serif;color:#d4af37}h1{font-size:clamp(34px,6vw,48px)}label{display:block;margin:14px 0 7px;font-size:13px;font-weight:600}input{width:100%;padding:14px;background:#090909;color:white;border:1px solid #51472e;border-radius:9px;font:inherit}button,.btn{display:inline-block;border:0;border-radius:28px;background:#d4af37;color:#080808;font-weight:700;padding:14px 22px;text-decoration:none;font:inherit;cursor:pointer;margin:14px 8px 0 0}.muted{color:#bcb4a4;font-size:13px;line-height:1.7}#actions{display:none;margin-top:24px}.status{color:#e8d99e}a.back{color:#d4af37;text-decoration:none}
-</style></head><body><main><a class="back" href="./" data-market-back>← Market Inmobiliario</a><h1>Consulta para asesores</h1><section class="panel"><p>Escribe tu nombre y celular. Market localizará tu carpeta y mostrará únicamente las propiedades vinculadas a tu perfil.</p>
-<label for="name">Nombre</label><input id="name" autocomplete="name" maxlength="120">
-<label for="phone">Celular</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30">
-<button id="continue" type="button">Continuar</button><p id="status" class="status" role="status" aria-live="polite"></p>
-<div id="actions"><h2>¿Qué deseas consultar?</h2><a class="btn" id="mine" href="#">Revisar mis propiedades</a><a class="btn" href="catalogo.html">Buscar otras propiedades para vender</a><p class="muted">La consulta es pública. Los botones abren publicaciones y perfiles; no permiten modificar información.</p></div>
+*{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#f4f1e8;font-family:Montserrat,sans-serif;line-height:1.6}
+.hero{min-height:300px;display:flex;align-items:center;justify-content:center;text-align:center;padding:55px 7%;background:linear-gradient(#0008,#000b),url('images/asesores-banner.jpg') center/cover}
+h1,h2{font-family:'Playfair Display',serif;color:#d4af37}h1{font-size:clamp(36px,6vw,54px);margin:0 0 12px}
+main{width:min(760px,92%);margin:35px auto 70px}.panel{background:#141414;border:1px solid #403722;border-radius:18px;padding:clamp(20px,4vw,34px)}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+button,.btn{display:flex;align-items:center;justify-content:center;min-height:58px;padding:14px 18px;border:1px solid #d4af37;border-radius:30px;background:#d4af37;color:#080808;font:700 14px Montserrat,sans-serif;text-decoration:none;cursor:pointer}
+button.secondary{background:#0b0b0b;color:#d4af37}
+label{display:block;margin:14px 0 7px;font-size:13px;font-weight:600}input{width:100%;padding:14px;background:#090909;color:#fff;border:1px solid #51472e;border-radius:9px;font:inherit}
+#identity{display:none;margin-top:24px}.muted{color:#bcb4a4;font-size:13px}.status{color:#e8d99e;margin-top:14px}
+@media(max-width:560px){.choices{grid-template-columns:1fr}.hero{min-height:230px}}
+</style></head><body>
+<section class="hero"><div><h1>Asesores inmobiliarios</h1><p>Consulta las propiedades publicadas en Market.</p></div></section>
+<main><section class="panel">
+<h2>Bienvenido</h2>
+<div class="choices"><button id="registered" type="button">¿YA ESTÁS REGISTRADO?</button><button id="start" class="secondary" type="button">INICIAR</button></div>
+<div id="identity">
+<p class="muted">Identifícate con tu nombre y teléfono o número de registro. No necesitas contraseña. Todos los asesores consultan el mismo inventario público.</p>
+<label for="name">Nombre y apellidos</label><input id="name" autocomplete="name" maxlength="160">
+<label for="contact">Teléfono o número de registro</label><input id="contact" maxlength="80">
+<button id="enter" type="button" style="margin-top:18px;width:100%">VER PROPIEDADES PUBLICADAS</button>
+<p id="status" class="status" role="status"></p>
+</div>
+<p style="text-align:center;margin-top:22px"><a class="btn" href="catalogo.html">CONSULTAR CATÁLOGO PÚBLICO</a></p>
+<p class="muted">La identificación sirve para reconocer tu consulta. No habilita edición ni administración. Solo Rodrigo realiza cambios cuando el asesor los solicita.</p>
 </section></main>
 <script>
-document.getElementById("continue").addEventListener("click",async()=>{const name=document.getElementById("name").value.trim();const phone=document.getElementById("phone").value.replace(/\D/g,"");const status=document.getElementById("status");const actions=document.getElementById("actions");const mine=document.getElementById("mine");actions.style.display="none";mine.style.display="inline-block";if(name.length<2||phone.length<10){status.textContent="Escribe tu nombre y un celular válido de 10 dígitos.";return;}status.textContent="Localizando tu carpeta…";try{const directory=await fetch("asesores/index.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json()});let found=null;for(const entry of directory.asesores||[]){if(!entry.conectado)continue;const catalog=await fetch(entry.catalogo,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json()});const saved=String(catalog.asesor?.telefono||catalog.asesor?.celular||"").replace(/\D/g,"");if(saved===phone){found={entry,catalog};break;}}if(found){mine.href="catalogo.html?asesor="+encodeURIComponent(found.entry.id);status.textContent="Perfil localizado: "+(found.catalog.asesor?.nombre||found.entry.nombre||name)+".";actions.style.display="block";}else{status.textContent="No encontramos un perfil vinculado a ese celular. Puedes consultar el inventario público completo.";actions.style.display="block";mine.style.display="none";}}catch(e){status.textContent="No fue posible cargar el directorio. Inténtalo nuevamente.";}});</script><script>
-document.querySelectorAll("[data-market-back]").forEach(link=>link.addEventListener("click",event=>{
- const referrer=document.referrer;
- if(history.length>1&&referrer){try{if(new URL(referrer).origin===location.origin){event.preventDefault();history.back();}}catch{}}
-}));
-</script>
-</body></html>
+const identity=document.getElementById("identity");
+document.getElementById("registered").addEventListener("click",()=>{identity.style.display="block";document.getElementById("status").textContent="Escribe tus datos para continuar.";});
+document.getElementById("start").addEventListener("click",()=>{identity.style.display="block";document.getElementById("status").textContent="Inicia tu consulta con tus datos de contacto.";});
+document.getElementById("enter").addEventListener("click",()=>{
+ const name=document.getElementById("name").value.trim(),contact=document.getElementById("contact").value.trim();
+ if(name.length<2||contact.length<3){document.getElementById("status").textContent="Completa tu nombre y teléfono o número de registro.";return;}
+ sessionStorage.setItem("market_advisor_view",JSON.stringify({name,contact}));
+ location.href="catalogo.html";
+});
+</script></body></html>

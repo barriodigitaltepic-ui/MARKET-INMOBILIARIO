@@ -2,21 +2,28 @@
 
 Este directorio contiene un índice principal y un subíndice independiente por asesor.
 
-## Reglas de publicación
+## Conexión entre índices
 
-- `index.json` es el índice principal que consulta Market Inmobiliario.
-- Cada asesor mantiene su propio `index.json` y sus recursos dentro de su carpeta.
-- Una búsqueda por nombre de asesor consulta todas las propiedades publicadas de ese asesor.
-- Una búsqueda general recorre únicamente los catálogos conectados.
-- `conectado: false` oculta las propiedades de ese asesor en las búsquedas, pero no elimina fichas ni imágenes.
-- Una propiedad solo se considera publicable cuando su ficha contiene información verificada y su estado es `published`.
-- Al copiar una ficha de plantilla y completar sus datos, se agrega al subíndice del asesor. No se publican fichas incompletas.
+- `asesores/index.json` es el directorio maestro.
+- Cada entrada apunta mediante `catalogo` al subíndice individual del asesor.
+- El subíndice individual conserva los datos del asesor y su arreglo `propiedades`.
+- Cada ficha de propiedad pertenece a un único subíndice; sus imágenes deben permanecer en la carpeta de ese asesor.
+- El catálogo general recorre solo entradas con `conectado: true` y subíndices que no estén desactivados.
+- La vista `catalogo.html?asesor=<id>` consulta exclusivamente ese subíndice.
+- El directorio público de asesores se genera leyendo los mismos índices; no mantiene tarjetas de asesores independientes ni datos duplicados.
 
-## Orden de resultados
+## Publicación de propiedades
 
-1. Recopilar y guardar primero la solicitud del comprador.
-2. Buscar coincidencias exactas.
-3. Mostrar coincidencias similares en un grupo separado.
-4. No mostrar propiedades antes de que el comprador haya respondido el formulario de búsqueda.
+- Una propiedad solo se muestra si `publicada: true` o `estado: "published"`.
+- Las fichas en borrador nunca se muestran.
+- Precio y ubicación aceptan la estructura de objetos de la plantilla oficial.
+- Las URL de publicación y perfil se muestran como enlaces externos cuando existen.
+- No inventar precios, ubicación, medidas, disponibilidad, condiciones ni datos de contacto.
 
-No agregar datos de precio, ubicación, medidas, disponibilidad ni contacto que no hayan sido confirmados.
+## Alta de asesores
+
+Seguir `PLANTILLA-ASESOR/README.md`. No agregar un asesor al índice maestro hasta contar con sus datos confirmados y su carpeta individual.
+
+## Suspensión
+
+Cambiar `conectado` a `false` para ocultar al asesor de las búsquedas públicas sin borrar su información, imágenes ni fichas.

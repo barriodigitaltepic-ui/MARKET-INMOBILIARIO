@@ -49,11 +49,11 @@ jobs:
           test -s images/icon-192.png
           test -s images/icon-512.png
 
-      - name: Generate Android launcher and splash assets
-        run: npx capacitor-assets generate --android
-
       - name: Generate Android project
         run: npx cap add android
+
+      - name: Generate Android launcher and splash assets
+        run: npx capacitor-assets generate --android
 
       - name: Sync Capacitor
         run: npx cap sync android

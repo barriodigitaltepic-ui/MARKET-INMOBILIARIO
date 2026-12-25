@@ -140,7 +140,7 @@ document.getElementById("mainSearch").addEventListener("submit",event=>{
  if(!types.length||types.length>2){document.getElementById("searchStatus").textContent="Selecciona uno o dos tipos de propiedad.";return;}
  const needs=[...f.getAll("needs"),document.getElementById("extraNeeds").value].filter(Boolean).join(", ");
  const session=JSON.parse(localStorage.getItem("market_buyer_session_v1")||"{}");
- const params=new URLSearchParams({from_main:"1",full_name:session.name||"",phone:session.phone||"",email:session.email||"",budget_text:f.get("budget")||session.budget||"",credit_type:session.credit||"",location:f.get("city"),property_type:types[0],needs:needs+" · "+(f.get("purpose")||"")});
+ const params=new URLSearchParams({from_main:"1",full_name:session.name||"",phone:session.phone||"",email:session.email||"",budget_text:f.get("budget")||session.budget||"",credit_type:session.credit||"",location:f.get("city"),property_type:types[0],needs:needs,purpose:f.get("purpose")||""});
  if(types.length===2)params.set("property_type_2",types[1]);
  location.href="compradores.html?"+params.toString();
 });

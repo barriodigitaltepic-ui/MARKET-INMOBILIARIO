@@ -9,52 +9,98 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0a0a0a;color:#f4f1e8;font-family:'Montserrat',sans-serif;min-height:100vh}
-main{width:min(980px,92%);margin:0 auto;padding:70px 0}
-header{text-align:center;margin-bottom:42px}
-h1,h2{font-family:'Playfair Display',serif;color:#d4af37}
-h1{font-size:clamp(38px,7vw,64px);margin:0 0 12px}
-header p{color:#c9c2b2;line-height:1.8}
-.panel{background:#141414;border:1px solid #403722;border-radius:20px;padding:clamp(22px,5vw,42px)}
-h2{font-size:clamp(25px,4vw,34px);margin:0 0 24px;text-align:center}
-.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.choice{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:150px;padding:24px;border:1px solid #55482b;border-radius:15px;background:#0b0b0b;color:#f4f1e8;text-decoration:none;cursor:pointer;font:inherit}
-.choice strong{font-size:22px;color:#d4af37;margin-bottom:8px}
-.choice span{font-size:13px;color:#bdb5a5}
-.choice:hover,.choice:focus{border-color:#d4af37;background:#19160e}
-.hidden{display:none}
-.back{display:block;text-align:center;margin-top:24px;color:#d4af37;text-decoration:none}
-footer{text-align:center;color:#777;padding:28px}
-@media(max-width:600px){.choices{grid-template-columns:1fr}.choice{min-height:120px}}
+html{scroll-behavior:smooth}
+body{margin:0;background:#0a0a0a;color:#f4f1e8;font-family:'Montserrat',sans-serif;line-height:1.6}
+.hero{min-height:440px;display:flex;align-items:center;justify-content:center;text-align:center;padding:90px 7%;background:linear-gradient(rgba(0,0,0,.48),rgba(0,0,0,.78)),url('images/market-hero.jpg') center/cover no-repeat}
+.hero-content{max-width:1000px}
+h1,h2,h3{font-family:'Playfair Display',serif;color:#d4af37}
+.hero h1{font-size:clamp(44px,7vw,76px);margin:0 0 18px}
+.hero p{font-size:clamp(16px,2vw,21px);max-width:850px;margin:auto;color:#f2eee5}
+main{width:min(1100px,92%);margin:48px auto 80px}
+.section-title{text-align:center;font-size:clamp(30px,4vw,46px);margin:0 0 28px}
+.search-panel{background:#141414;border:1px solid #403722;border-radius:20px;padding:clamp(20px,4vw,38px);margin-bottom:52px;box-shadow:0 18px 50px #0008}
+.search-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.field{display:flex;flex-direction:column;gap:7px}
+.full{grid-column:1/-1}
+label{font-size:13px;color:#e6dfce;font-weight:600}
+input,select,textarea{width:100%;padding:13px;border:1px solid #51472e;border-radius:9px;background:#090909;color:#fff;font:inherit}
+textarea{min-height:85px;resize:vertical}
+.actions{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:13px 25px;border:1px solid #d4af37;border-radius:30px;background:#d4af37;color:#090909;text-decoration:none;font:700 14px Montserrat,sans-serif;cursor:pointer}
+.btn.secondary{background:#0b0b0b;color:#d4af37}
+.routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:38px 0}
+.route{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;border-radius:22px;border:1px solid #55482b;background:linear-gradient(#0008,#000b),url('images/asesores-banner.jpg') center/cover}
+.route.owner{background:linear-gradient(#0008,#000b),url('images/propiedades-bg.jpg') center/cover}
+.route h2{font-size:32px;margin:0 0 8px}
+.route p{color:#eee;max-width:400px}
+.feature{min-height:320px;border-radius:28px;margin:28px 0;display:flex;align-items:center;justify-content:center;text-align:center;padding:35px;background:linear-gradient(#0008,#000b),url('images/inmobiliarias-banner.jpg') center/cover}
+.feature h2{font-size:clamp(32px,5vw,48px);margin:0 0 10px}
+.feature p{max-width:680px;margin:0 auto 20px}
+.brand{text-align:center;padding:52px 20px;background:#111;border-radius:20px}
+.brand img{width:min(360px,80%);height:auto;margin-bottom:20px}
+.brand p{max-width:780px;margin:auto;color:#ddd}
+footer{text-align:center;color:#888;padding:30px;background:#000}
+footer a{color:#d4af37;text-decoration:none}
+#searchStatus{color:#e8d99e;text-align:center;margin-top:14px}
+@media(max-width:650px){.search-grid,.routes{grid-template-columns:1fr}.hero{min-height:360px;background-attachment:scroll}.route{min-height:180px}}
 </style>
 </head>
 <body>
-<main>
-<header><h1>Market Inmobiliario</h1><p>Propiedades, propietarios y asesores en un solo lugar.</p></header>
-<section class="panel" aria-live="polite">
-<div id="step-one">
-<h2>¿Qué deseas hacer?</h2>
-<div class="choices">
-<a class="choice" href="compradores.html"><strong>COMPRO</strong><span>Busco una propiedad</span></a>
-<a class="choice" href="catalogo.html"><strong>EXPLORAR</strong><span>Consultar propiedades publicadas</span></a>
-<a class="choice" href="subir-propiedad.html"><strong>SUBIR PROPIEDAD</strong><span>Enviar un inmueble para revisión y publicación</span></a>
-<button class="choice" id="sell" type="button"><strong>SOY ASESOR</strong><span>Información y contacto para asesores</span></button>
-</div>
-</div>
-<div id="step-two" class="hidden">
-<h2>Participación de asesores</h2>
-<p style="text-align:center;color:#c9c2b2">Los asesores participan sin cuentas ni contraseñas. Envía tus propiedades mediante el formulario público; Market revisará cada envío antes de publicarlo.</p>
-<div class="choices">
-<a class="choice" href="subir-propiedad.html"><strong>ENVIAR PROPIEDAD</strong><span>Registrar una nueva ficha</span></a>
-<a class="choice" href="asesores.html"><strong>DIRECTORIO</strong><span>Consultar asesores conectados</span></a>
-</div>
-<a class="back" href="./">← Regresar</a>
+<section class="hero">
+<div class="hero-content">
+<h1>Market Inmobiliario</h1>
+<p>La plataforma de Barrio Digital para encontrar propiedades y conectar compradores, propietarios y asesores en un solo lugar.</p>
 </div>
 </section>
+<main>
+<section class="search-panel">
+<h2 class="section-title">¿Qué estás buscando?</h2>
+<form id="mainSearch">
+<div class="search-grid">
+<div class="field"><label for="name">Nombre y apellidos *</label><input id="name" name="name" autocomplete="name" required maxlength="160"></div>
+<div class="field"><label for="phone">Teléfono de contacto *</label><input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="40"></div>
+<div class="field"><label for="email">Correo electrónico *</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254"></div>
+<div class="field"><label for="budget">Presupuesto aproximado</label><input id="budget" name="budget" placeholder="Ej. Hasta $2,000,000 MXN" maxlength="160"></div>
+<div class="field"><label for="resources">¿Crédito o recursos propios?</label><select id="resources" name="resources"><option value="">Por definir</option><option>Crédito</option><option>Recursos propios</option><option>Combinación de ambos</option></select></div>
+<div class="field"><label for="credit">Tipo de crédito</label><select id="credit" name="credit"><option value="">No aplica / Por definir</option><option>Infonavit</option><option>Fovissste</option><option>Crédito bancario</option><option>Cofinavit</option><option>Otro</option></select></div>
+<div class="field"><label for="city">Ciudad o zona *</label><input id="city" name="city" placeholder="Puerto Vallarta, Tepic..." required maxlength="240"></div>
+<div class="field"><label for="property">Tipo de propiedad *</label><select id="property" name="property" required><option value="">Selecciona</option><option>Casa</option><option>Departamento</option><option>Terreno</option><option>Local comercial</option><option>Bodega</option><option>Desarrollo / preventa</option><option>Otro</option></select></div>
+<div class="field full"><label for="features">Características que buscas</label><textarea id="features" name="features" placeholder="Recámaras, baños, superficie, colonia, servicios y cualquier detalle importante."></textarea></div>
+</div>
+<div class="actions"><button class="btn" type="submit">BUSCAR PROPIEDADES</button></div>
+<p id="searchStatus" role="status"></p>
+</form>
+</section>
+<section class="routes">
+<article class="route">
+<h2>ASESOR</h2><p>Consulta el inventario de propiedades publicadas en Market.</p>
+<a class="btn" href="asesor.html">ENTRAR COMO ASESOR</a>
+</article>
+<article class="route owner">
+<h2>PROPIETARIO</h2><p>Envía los datos de tu inmueble y consulta posteriormente usando sus características.</p>
+<a class="btn" href="subir-propiedad.html">REGISTRAR MI PROPIEDAD</a>
+</article>
+</section>
+<section class="feature">
+<div><h2>Propiedades disponibles</h2><p>Explora las fichas publicadas, revisa fotografías y consulta la información de cada inmueble.</p><a class="btn" href="catalogo.html">EXPLORAR CATÁLOGO</a></div>
+</section>
+<section class="brand">
+<img src="images/logo-barrio-digital.png" alt="Barrio Digital">
+<p>Barrio Digital Inmobiliario conecta oportunidades inmobiliarias mediante herramientas digitales y fichas públicas de propiedades.</p>
+</section>
 </main>
-<footer>© Barrio Digital · Market Inmobiliario</footer>
+<footer>© Barrio Digital · Market Inmobiliario · <a href="catalogo.html">Catálogo público</a></footer>
 <script>
-document.getElementById("sell").addEventListener("click",()=>{document.getElementById("step-one").classList.add("hidden");document.getElementById("step-two").classList.remove("hidden");});
+document.getElementById("mainSearch").addEventListener("submit",event=>{
+ event.preventDefault();
+ const f=new FormData(event.currentTarget);
+ const params=new URLSearchParams({
+  from_main:"1",full_name:f.get("name"),phone:f.get("phone"),email:f.get("email"),
+  budget_text:f.get("budget"),resources:f.get("resources"),credit_type:f.get("credit"),
+  location:f.get("city"),property_type:f.get("property"),needs:f.get("features")
+ });
+ location.href="compradores.html?"+params.toString();
+});
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}
 </script>
 <script src="./market-analytics.js" defer></script>

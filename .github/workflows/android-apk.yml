@@ -12,6 +12,7 @@ on:
       - "index.html"
       - "compradores.html"
       - "propietario.html"
+      - "publicar.html"
       - "manifest.webmanifest"
       - "service-worker.js"
       - "images/icon-192.png"

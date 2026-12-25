@@ -4,7 +4,7 @@ const ARCHIVOS = [
   "./","./index.html","./inmobiliarias.html","./asesores.html",
   "./compradores.html","./propietario.html","./asesor.html","./catalogo.html",
   "./manifest.webmanifest","./asesores/index.json",
-  "./asesores/rodrigo-maldonado/index.json",
+  "./asesores/rodrigo-maldonado/index.json","./asesores/rodrigo-maldonado/propiedades/plantilla-propiedad.json",
   "./images/icon-192.png","./images/icon-512.png",
   "./images/market-hero.jpg","./images/inmobiliarias-banner.jpg",
   "./images/asesores-banner.jpg","./images/propiedades-bg.jpg",

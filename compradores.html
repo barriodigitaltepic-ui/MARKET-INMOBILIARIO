@@ -158,6 +158,7 @@ form.addEventListener("input",saveBuyerDraft);
 form.addEventListener("change",saveBuyerDraft);
 window.addEventListener("pagehide",saveBuyerDraft);
 restoreBuyerDraft();
+try{const s=JSON.parse(localStorage.getItem("market_buyer_session_v1")||"null");if(s){for(const [k,id] of [["name","full_name"],["phone","phone"],["email","email"],["budget","budget_text"],["credit","credit_type"]]){const el=document.getElementById(id);if(el&&s[k]&&!el.value)el.value=s[k];}}}catch{}
 const incoming=new URLSearchParams(location.search);
 if(incoming.get("from_main")==="1"){
  const map={full_name:"full_name",phone:"phone",email:"email",budget_text:"budget_text",location:"location",credit_type:"credit_type",needs:"needs"};

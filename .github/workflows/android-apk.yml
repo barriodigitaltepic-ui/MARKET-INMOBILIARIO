@@ -41,19 +41,61 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Prepare official branded assets
+      - name: Prepare complete official Android branding
         run: |
-          mkdir -p assets www
-          cp images/icon-512.png assets/icon-only.png
-          cp images/icon-512.png assets/splash.png
-          test -s images/icon-192.png
-          test -s images/icon-512.png
+          python3 -m venv .venv-assets
+          .venv-assets/bin/pip install --quiet pillow
+          .venv-assets/bin/python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+
+          source = Image.open("images/icon-512.png").convert("RGBA")
+          assets = Path("assets")
+          assets.mkdir(exist_ok=True)
+
+          # Full-resolution source for legacy launcher icons.
+          icon = source.resize((1024, 1024), Image.Resampling.LANCZOS)
+          icon.save(assets / "icon-only.png")
+
+          # Adaptive icon foreground: transparent canvas with the official
+          # mark kept inside Android's safe central area.
+          foreground = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+          mark = source.copy()
+          mark.thumbnail((680, 680), Image.Resampling.LANCZOS)
+          foreground.alpha_composite(mark, ((1024 - mark.width) // 2, (1024 - mark.height) // 2))
+          foreground.save(assets / "icon-foreground.png")
+
+          # Adaptive icon background using the app's dark brand color.
+          Image.new("RGB", (1024, 1024), "#0a0a0a").save(assets / "icon-background.png")
+
+          # Android splash source at the required 2732px square resolution.
+          splash = Image.new("RGB", (2732, 2732), "#0a0a0a")
+          splash_mark = source.copy()
+          splash_mark.thumbnail((900, 900), Image.Resampling.LANCZOS)
+          splash_rgba = Image.new("RGBA", (2732, 2732), (0, 0, 0, 0))
+          splash_rgba.alpha_composite(splash_mark, ((2732 - splash_mark.width) // 2, (2732 - splash_mark.height) // 2))
+          splash = Image.alpha_composite(splash.convert("RGBA"), splash_rgba).convert("RGB")
+          splash.save(assets / "splash.png")
+
+          for name in ("icon-only.png", "icon-foreground.png", "icon-background.png", "splash.png"):
+              file = assets / name
+              if not file.is_file() or file.stat().st_size == 0:
+                  raise SystemExit(f"Missing or empty branded asset: {file}")
+          print("Official icon layers and full-size splash prepared.")
+          PY
 
       - name: Generate Android project
         run: npx cap add android
 
       - name: Generate Android launcher and splash assets
         run: npx capacitor-assets generate --android
+
+      - name: Verify official Android launcher resources
+        run: |
+          test -s android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          grep -q "ic_launcher" android/app/src/main/AndroidManifest.xml
+          echo "Android launcher icon resources generated and referenced."
 
       - name: Sync Capacitor
         run: npx cap sync android

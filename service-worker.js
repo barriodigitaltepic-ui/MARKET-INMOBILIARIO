@@ -1,4 +1,4 @@
-const CACHE_NAME = "market-inmobiliario-v7";
+const CACHE_NAME = "market-inmobiliario-v8";
 const CACHE_PREFIX = "market-inmobiliario-";
 const ARCHIVOS = [
   "./","./index.html","./inmobiliarias.html","./asesores.html",
@@ -8,7 +8,7 @@ const ARCHIVOS = [
   "./images/icon-192.png","./images/icon-512.png",
   "./images/market-hero.jpg","./images/inmobiliarias-banner.jpg",
   "./images/asesores-banner.jpg","./images/propiedades-bg.jpg",
-  "./images/logo-barrio-digital.png"
+  "./images/logo-barrio-digital.png","./images/asesores-bg.jpg","./images/inmobiliarias-bg.jpg","./images/banner-rodrigo.jpg","./images/banner-torrez.jpg"
 ];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(ARCHIVOS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(CACHE_PREFIX)&&key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));

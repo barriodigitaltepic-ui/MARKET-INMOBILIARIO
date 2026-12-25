@@ -18,35 +18,35 @@ header p{color:#c9c2b2;line-height:1.8}
 .panel{background:#141414;border:1px solid #403722;border-radius:20px;padding:clamp(22px,5vw,42px)}
 h2{font-size:clamp(25px,4vw,34px);margin:0 0 24px;text-align:center}
 .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.choice{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:160px;padding:24px;border:1px solid #55482b;border-radius:15px;background:#0b0b0b;color:#f4f1e8;text-decoration:none;cursor:pointer;font:inherit}
+.choice{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:150px;padding:24px;border:1px solid #55482b;border-radius:15px;background:#0b0b0b;color:#f4f1e8;text-decoration:none;cursor:pointer;font:inherit}
 .choice strong{font-size:22px;color:#d4af37;margin-bottom:8px}
 .choice span{font-size:13px;color:#bdb5a5}
 .choice:hover,.choice:focus{border-color:#d4af37;background:#19160e}
 .hidden{display:none}
 .back{display:block;text-align:center;margin-top:24px;color:#d4af37;text-decoration:none}
 footer{text-align:center;color:#777;padding:28px}
-@media(max-width:600px){.choices{grid-template-columns:1fr}.choice{min-height:125px}}
+@media(max-width:600px){.choices{grid-template-columns:1fr}.choice{min-height:120px}}
 </style>
 </head>
 <body>
 <main>
-<header>
-<h1>Market Inmobiliario</h1>
-<p>Propiedades, propietarios y asesores en un solo lugar.</p>
-</header>
+<header><h1>Market Inmobiliario</h1><p>Propiedades, propietarios y asesores en un solo lugar.</p></header>
 <section class="panel" aria-live="polite">
 <div id="step-one">
-<h2>¿Compras o vendes?</h2>
+<h2>¿Qué deseas hacer?</h2>
 <div class="choices">
 <a class="choice" href="compradores.html"><strong>COMPRO</strong><span>Busco una propiedad</span></a>
-<button class="choice" id="sell"><strong>VENDO</strong><span>Quiero ofrecer propiedades</span></button>
+<a class="choice" href="catalogo.html"><strong>EXPLORAR</strong><span>Consultar propiedades publicadas</span></a>
+<a class="choice" href="subir-propiedad.html"><strong>SUBIR PROPIEDAD</strong><span>Enviar un inmueble para revisión y publicación</span></a>
+<button class="choice" id="sell" type="button"><strong>SOY ASESOR</strong><span>Información y contacto para asesores</span></button>
 </div>
 </div>
 <div id="step-two" class="hidden">
-<h2>¿Eres propietario o asesor?</h2>
+<h2>Participación de asesores</h2>
+<p style="text-align:center;color:#c9c2b2">Los asesores participan sin cuentas ni contraseñas. Envía tus propiedades mediante el formulario público; Market revisará cada envío antes de publicarlo.</p>
 <div class="choices">
-<a class="choice" href="propietario.html"><strong>PROPIETARIO</strong><span>Ofrezco mi propio inmueble</span></a>
-<a class="choice" href="asesor.html"><strong>ASESOR</strong><span>Comercializo propiedades de terceros</span></a>
+<a class="choice" href="subir-propiedad.html"><strong>ENVIAR PROPIEDAD</strong><span>Registrar una nueva ficha</span></a>
+<a class="choice" href="asesores.html"><strong>DIRECTORIO</strong><span>Consultar asesores conectados</span></a>
 </div>
 <a class="back" href="./">← Regresar</a>
 </div>

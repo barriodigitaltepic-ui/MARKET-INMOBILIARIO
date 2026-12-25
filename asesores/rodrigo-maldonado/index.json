@@ -10,7 +10,10 @@
       "Inversión inmobiliaria",
       "Preventas",
       "Terrenos comerciales"
-    ]
+    ],
+    "foto": "images/rodrigo-maldonado.jpg",
+    "banner": "images/banner-rodrigo.jpg",
+    "descripcion": "Asesor especializado en propiedades patrimoniales, desarrollos estratégicos, terrenos comerciales, preventa e inversión de alto potencial."
   },
   "conectado": true,
   "propiedades": []

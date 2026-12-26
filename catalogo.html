@@ -64,8 +64,9 @@ h1,h2,h3{font-family:'Playfair Display',serif;color:#d4af37}h1{font-size:clamp(3
    const meta=document.createElement("p");meta.className="meta";meta.textContent=[priceText(p),p.tipo||p.property_type,locationText(p),({available:"Disponible",reserved:"Apartada",sold:"Vendida",rented:"Rentada",unavailable:"No disponible"})[p.availability]||""].filter(Boolean).join(" · ");
    const desc=document.createElement("p");desc.className="description";desc.textContent=p.descripcion||p.description||"";
    const actions=document.createElement("div");actions.className="actions";
-   const listing=safeHttpUrl(p.enlace||p.link||p.url||p.publicacion||p.public_url||p.source_url);
-   if(listing){const a=document.createElement("a");a.className="primary";a.href=listing;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ver ficha";actions.append(a);}
+   const detail=document.createElement("a");detail.className="primary";detail.href="propiedad.html?id="+encodeURIComponent(p.id);detail.textContent="Ver ficha completa";actions.append(detail);
+   const listing=safeHttpUrl(p.source_url);
+   if(listing){const a=document.createElement("a");a.href=listing;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Publicación original";actions.append(a);}
    body.append(title,meta,desc,actions);card.append(body);root.append(card);
   }
  }

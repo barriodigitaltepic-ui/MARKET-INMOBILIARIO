@@ -136,14 +136,9 @@ form.addEventListener("submit",async event=>{
   if(!response.ok||!payload.ok)throw new Error(payload.error||"No fue posible completar el registro.");
   const name=data.first_name+" "+data.last_name;
   try{localStorage.setItem("market_buyer_session_v1",JSON.stringify({name,first_name:data.first_name,last_name:data.last_name,phone:data.phone,email:data.email,budget:data.budget_text,credit:data.credit_type,registered:true,request_id:payload.request_id}));}catch{}
-  addMatches(document.getElementById("exactResults"),"Propiedades para revisar",payload.exact_matches||[], "Tu registro quedó guardado. Todavía no hay propiedades publicadas para mostrarte.");
-  addMatches(document.getElementById("similarResults"),"Otras opciones",payload.similar_matches||[],"");
-  results.style.display="block";
-  status.textContent="Registro guardado correctamente.";
+  status.textContent="¡Registro guardado! Entrando al catálogo…";
   button.textContent="REGISTRADO";
-  if(payload.matching_pending)status.textContent+=" Las propiedades se están preparando para consulta.";
-  results.scrollIntoView({behavior:"smooth",block:"start"});
-  if((payload.exact_matches||[]).length===0&&(payload.similar_matches||[]).length===0){setTimeout(()=>{location.href="catalogo.html";},2200);}
+  setTimeout(()=>{location.href="catalogo.html";},900);
  }catch(error){status.textContent=error.message||"Ocurrió un error. Inténtalo nuevamente.";button.disabled=false;button.textContent="REGISTRARME Y ENTRAR";}
 });
 </script>

@@ -9,6 +9,7 @@ on:
       - "assets/**"
       - "www/**"
       - "catalogo.html"
+      - "propiedad.html"
       - "index.html"
       - "compradores.html"
       - "propietario.html"

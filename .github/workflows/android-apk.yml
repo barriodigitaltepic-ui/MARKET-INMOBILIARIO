@@ -66,54 +66,35 @@ jobs:
           assets = Path("assets")
           assets.mkdir(exist_ok=True)
 
-          # Detect the logo against the actual corner/background color.
-          # Brightness-only detection can miss dark parts of the artwork and
-          # leave a large invisible margin around the logo.
-          import numpy as np
-          rgba = np.array(source)
-          rgb = rgba[:, :, :3].astype("int16")
-          alpha = rgba[:, :, 3]
-          corners = np.concatenate([
-              rgb[:24, :24].reshape(-1, 3),
-              rgb[:24, -24:].reshape(-1, 3),
-              rgb[-24:, :24].reshape(-1, 3),
-              rgb[-24:, -24:].reshape(-1, 3),
-          ], axis=0)
-          background_rgb = np.median(corners, axis=0)
-          distance = np.sqrt(((rgb - background_rgb) ** 2).sum(axis=2))
-          visible = (alpha > 12) & (distance > 30)
-          ys, xs = np.where(visible)
-          if len(xs) == 0:
-              raise SystemExit("Could not detect visible artwork in the official icon")
+          # MARKET's official source is already a finished, full-bleed square artwork.
+          # Do not crop it, shrink it into a transparent safe-zone canvas, or place
+          # it over a plain black background: that created the black frame users saw.
+          # Use the complete artwork for the legacy icon and BOTH adaptive layers.
+          full_icon = ImageOps.fit(
+              source,
+              (1024, 1024),
+              method=Image.Resampling.LANCZOS,
+              centering=(0.5, 0.5),
+          )
 
-          artwork = source.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
-          pad_x = max(1, int(artwork.width * 0.015))
-          pad_y = max(1, int(artwork.height * 0.015))
-          artwork = ImageOps.expand(artwork, border=(pad_x, pad_y, pad_x, pad_y), fill=(0, 0, 0, 0))
+          # Legacy launcher icon: complete square artwork edge-to-edge.
+          full_icon.save(assets / "icon-only.png")
 
-          # Legacy launcher icon: opaque full-bleed square, no black frame
-          # surrounding a small centered logo.
-          icon_only = Image.new("RGBA", (1024, 1024), "#0a0a0a")
-          full_mark = artwork.copy()
-          full_mark.thumbnail((980, 980), Image.Resampling.LANCZOS)
-          icon_only.alpha_composite(full_mark, ((1024 - full_mark.width) // 2, (1024 - full_mark.height) // 2))
-          icon_only.convert("RGB").save(assets / "icon-only.png")
+          # Adaptive launcher: both layers carry the same edge-to-edge artwork.
+          # The launcher may apply its own shape mask, but no black margin is added.
+          full_icon.save(assets / "icon-foreground.png")
+          full_icon.convert("RGB").save(assets / "icon-background.png")
 
-          # Adaptive launcher foreground: keep the complete artwork inside
-          # Android's central safe zone so the launcher mask does not shrink
-          # it or cut off its edges. Background remains a separate layer.
-          foreground = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
-          adaptive_mark = artwork.copy()
-          adaptive_mark.thumbnail((680, 680), Image.Resampling.LANCZOS)
-          foreground.alpha_composite(adaptive_mark, ((1024 - adaptive_mark.width) // 2, (1024 - adaptive_mark.height) // 2))
-          foreground.save(assets / "icon-foreground.png")
-
-          Image.new("RGB", (1024, 1024), "#0a0a0a").save(assets / "icon-background.png")
-
+          # Splash artwork also uses the complete original image without shrinking
+          # the logo into a small centered tile.
           splash = Image.new("RGBA", (2732, 2732), "#0a0a0a")
-          splash_mark = artwork.copy()
-          splash_mark.thumbnail((2100, 2100), Image.Resampling.LANCZOS)
-          splash.alpha_composite(splash_mark, ((2732 - splash_mark.width) // 2, (2732 - splash_mark.height) // 2))
+          splash_mark = ImageOps.fit(
+              source,
+              (2200, 2200),
+              method=Image.Resampling.LANCZOS,
+              centering=(0.5, 0.5),
+          )
+          splash.alpha_composite(splash_mark, ((2732 - 2200) // 2, (2732 - 2200) // 2))
           splash.convert("RGB").save(assets / "splash.png")
 
           for name in ("icon-only.png", "icon-foreground.png", "icon-background.png", "splash.png"):

@@ -51,7 +51,7 @@ jobs:
       - name: Prepare complete official Android branding
         run: |
           python3 -m venv .venv-assets
-          .venv-assets/bin/pip install --quiet pillow
+          .venv-assets/bin/pip install --quiet pillow numpy
           .venv-assets/bin/python - <<'PY'
           from PIL import Image
           from pathlib import Path
@@ -66,13 +66,28 @@ jobs:
           assets = Path("assets")
           assets.mkdir(exist_ok=True)
 
-          icon = source.resize((1024, 1024), Image.Resampling.LANCZOS)
-          icon.save(assets / "icon-only.png")
+          # Remove the dark outer canvas before generating launcher artwork.
+          # The previous foreground copied the entire opaque square, so Android
+          # displayed a small logo inside a large black frame.
+          import numpy as np
+          rgba = np.array(source)
+          rgb = rgba[:, :, :3].astype("int16")
+          alpha = rgba[:, :, 3]
+          brightness = rgb.max(axis=2)
+          chroma = rgb.max(axis=2) - rgb.min(axis=2)
+          visible = (alpha > 12) & ((brightness > 42) | (chroma > 24))
+          ys, xs = np.where(visible)
+          if len(xs) == 0:
+              raise SystemExit("Could not detect visible artwork in the official icon")
+          artwork = source.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+          pad_x = max(1, int(artwork.width * 0.035))
+          pad_y = max(1, int(artwork.height * 0.035))
+          artwork = ImageOps.expand(artwork, border=(pad_x, pad_y, pad_x, pad_y), fill=(0, 0, 0, 0))
 
           foreground = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
-          mark = source.copy()
-          mark.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
-          foreground.alpha_composite(mark, ((1024 - mark.width) // 2, (1024 - mark.height) // 2))
+          artwork.thumbnail((900, 900), Image.Resampling.LANCZOS)
+          foreground.alpha_composite(artwork, ((1024 - artwork.width) // 2, (1024 - artwork.height) // 2))
+          foreground.save(assets / "icon-only.png")
           foreground.save(assets / "icon-foreground.png")
 
           Image.new("RGB", (1024, 1024), "#0a0a0a").save(assets / "icon-background.png")

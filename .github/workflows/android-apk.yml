@@ -53,7 +53,7 @@ jobs:
           python3 -m venv .venv-assets
           .venv-assets/bin/pip install --quiet pillow numpy
           .venv-assets/bin/python - <<'PY'
-          from PIL import Image
+          from PIL import Image, ImageOps
           from pathlib import Path
 
           source_path = Path("images/icon-512.png")

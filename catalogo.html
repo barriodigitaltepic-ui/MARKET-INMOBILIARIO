@@ -33,7 +33,7 @@ h1,h2,h3{font-family:'Playfair Display',serif;color:#d4af37}h1{font-size:clamp(3
  function locationText(p){
   const loc=p.ubicacion||p.location||{};
   if(typeof loc==="string")return loc;
-  return [loc.zona||p.zona,loc.ciudad||p.ciudad,loc.estado||p.estado].filter(Boolean).join(", ");
+  return [loc.zona||p.zona||p.zone,loc.ciudad||p.ciudad||p.city,loc.estado||p.estado||p.state].filter(Boolean).join(", ");
  }
  function isPublished(p){return p.publicada===true||p.publicado===true||p.estado==="published"||p.status==="published";}
  function safeHttpUrl(value,base){
@@ -44,7 +44,7 @@ h1,h2,h3{font-family:'Playfair Display',serif;color:#d4af37}h1{font-size:clamp(3
   root.replaceChildren();
   const term=norm(q.value);
   const filtered=properties.filter(({data,advisor})=>{
-   const searchable=[data.titulo,data.title,data.tipo,data.property_type,data.operacion,data.operation,locationText(data),data.descripcion,data.description,(data.caracteristicas||data.features||[]).join?.(" "),data.recamaras,data.banos,data.plantas,advisor.nombre].join(" ");
+   const searchable=[data.titulo,data.title,data.tipo,data.property_type,data.operacion,data.operation,locationText(data),data.descripcion,data.description,data.availability,(data.caracteristicas||data.features||[]).join?.(" "),data.recamaras,data.banos,data.plantas,advisor.nombre].join(" ");
    const op=norm(data.operacion||data.operation);
    return(!term||norm(searchable).includes(term))&&(!type.value||norm(data.tipo||data.property_type)===norm(type.value))&&(!operation.value||(operation.value==="sale"?/(venta|vender|sale|compra)/.test(op):/(renta|rentar|rent)/.test(op)));
   });
@@ -61,7 +61,7 @@ h1,h2,h3{font-family:'Playfair Display',serif;color:#d4af37}h1{font-size:clamp(3
    card.append(media);
    const body=document.createElement("div");
    const title=document.createElement("h2");title.textContent=p.titulo||p.title||"Propiedad";
-   const meta=document.createElement("p");meta.className="meta";meta.textContent=[priceText(p),p.tipo||p.property_type,locationText(p)].filter(Boolean).join(" · ");
+   const meta=document.createElement("p");meta.className="meta";meta.textContent=[priceText(p),p.tipo||p.property_type,locationText(p),({available:"Disponible",reserved:"Apartada",sold:"Vendida",rented:"Rentada",unavailable:"No disponible"})[p.availability]||""].filter(Boolean).join(" · ");
    const desc=document.createElement("p");desc.className="description";desc.textContent=p.descripcion||p.description||"";
    const actions=document.createElement("div");actions.className="actions";
    const listing=safeHttpUrl(p.enlace||p.link||p.url||p.publicacion||p.public_url||p.source_url);

@@ -53,7 +53,7 @@ h1,h2,h3{font-family:'Playfair Display',serif;color:#d4af37}h1{font-size:clamp(3
   for(const item of filtered){
    const p=item.data,advisor=item.advisor,card=document.createElement("article");card.className="card";
    const media=document.createElement("div");media.className="card-media";
-   const photoValue=p.foto||p.fotografia||p.imagen||p.image||(Array.isArray(p.imagenes)?p.imagenes[0]:"")||(Array.isArray(p.photos)?p.photos[0]:"");
+   const photoValue=p.foto||p.fotografia||p.imagen||p.image||(Array.isArray(p.photos)?p.photos[0]:"")||(Array.isArray(p.imagenes)?p.imagenes[0]:"");
    const photoUrl=safeHttpUrl(photoValue,item.baseUrl);
    const photo=document.createElement("img");photo.className="card-photo";photo.alt=p.titulo||p.title||"Fotografía de propiedad";photo.loading="lazy";if(photoUrl)photo.src=photoUrl;else photo.style.visibility="hidden";media.append(photo);
    const logoUrl=safeHttpUrl(advisor.logo||advisor.logotipo||advisor.foto||"",item.baseUrl);
@@ -73,17 +73,15 @@ h1,h2,h3{font-family:'Playfair Display',serif;color:#d4af37}h1{font-size:clamp(3
   if(refreshing)return;
   refreshing=true;refreshButton.disabled=true;refreshButton.textContent="Actualizando…";syncStatus.textContent="Leyendo índices de asesores…";
   try{
-   const directoryUrl=new URL("asesores/index.json",location.href);
-   const directory=await fetch(directoryUrl.href,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("No se pudo leer el índice general de asesores.");return r.json();});
-   const advisors=(directory.asesores||[]).filter(a=>a.conectado===true&&(!only||norm(a.id)===norm(only)));
-   const loaded=await Promise.all(advisors.map(async entry=>{
-    const indexUrl=new URL(entry.catalogo,directoryUrl);
-    const index=await fetch(indexUrl.href,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("No se pudo leer el índice de "+(entry.nombre||entry.id)+".");return r.json();});
-    if(index.conectado===false)return [];
-    const advisor=index.asesor||{};
-    return (index.propiedades||[]).filter(isPublished).map(data=>({data,advisor:{nombre:advisor.nombre||entry.nombre||"Asesor"},baseUrl:indexUrl}));
+   const response=await fetch("https://yzpcvzmunxhykgbjncml.supabase.co/rest/v1/rpc/market_public_catalog",{method:"POST",headers:{apikey:"sb_publishable_MIZuV3tMQUe0q24U4WFZVQ_TY04S3It","Content-Type":"application/json"},body:"{}"});
+   if(!response.ok)throw Error("No fue posible consultar el catálogo público.");
+   const records=await response.json();
+   properties=(Array.isArray(records)?records:[]).filter(data=>!only||norm(data.advisor_slug)===norm(only)).map(data=>({
+    data:{...data,title:data.title,titulo:data.title,property_type:data.property_type,description:data.description,price_amount:data.price_amount,currency:data.currency,city:data.city,state:data.state,zone:data.zone,features:data.features,photos:data.image_paths||[],image:(data.image_paths||[])[0],availability:data.availability},
+    advisor:{nombre:data.advisor_name||"Asesor"},
+    baseUrl:location.href
    }));
-   properties=loaded.flat();lastSuccess=Date.now();render();
+   lastSuccess=Date.now();render();
    syncStatus.textContent="Índices actualizados: "+new Date(lastSuccess).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
   }catch(error){
    syncStatus.textContent=properties.length?"No se pudo actualizar. Se conserva el inventario anterior.":(error.message||"No fue posible cargar los índices.");

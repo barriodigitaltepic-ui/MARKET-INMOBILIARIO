@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0a">
-<title>Encuentra tu propiedad | Market Inmobiliario</title>
+<title>Registro de comprador | Market Inmobiliario</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -43,248 +43,110 @@ footer{text-align:center;color:#888;padding:30px}
 footer a{color:#d4af37;text-decoration:none}
 @media(max-width:640px){header{align-items:flex-start;flex-direction:column}.grid,.types{grid-template-columns:1fr}}
 </style>
+<style>
+body{min-height:100vh}
+main{width:min(920px,92%);margin:48px auto 80px}
+header{padding:22px 7%;border-bottom:1px solid #332b16;display:flex;justify-content:space-between;align-items:center;gap:18px}
+header a{color:#d4af37;text-decoration:none;font-weight:700}
+form,.results{background:#141414;border:1px solid #3a321d;border-radius:18px;padding:clamp(18px,4vw,34px)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+label{font-size:13px;color:#e6dfce;font-weight:600}
+input,select{width:100%;border:1px solid #51472e;border-radius:9px;background:#090909;color:#fff;padding:13px;font:inherit}
+fieldset{border:0;border-top:1px solid #383020;margin:28px 0 0;padding:24px 0 0}
+legend{color:#d4af37;font-weight:700;padding:0 10px 0 0}
+.choice-row{display:flex;gap:18px;flex-wrap:wrap}
+.choice{display:flex;align-items:center;gap:9px;padding:12px 16px;border:1px solid #51472e;border-radius:10px;background:#090909;cursor:pointer}
+.choice input{width:auto;accent-color:#d4af37}
+.hint{font-size:12px;color:#aaa}
+button{border:0;border-radius:30px;background:#d4af37;color:#080808;font-weight:700;padding:15px 26px;font:inherit;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+.actions{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:24px}
+#status{color:#e8d99e;font-size:14px}
+.results{margin-top:28px;display:none}
+.match-card{padding:16px 0;border-bottom:1px solid #3a321d}
+.match-card:last-child{border-bottom:0}
+.match-card h3{margin:0;color:#f2d77e}
+.match-meta{color:#c9c1ad;font-size:13px}
+@media(max-width:640px){header{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style>
 </head>
 <body>
-<header>
-<a href="./" data-market-back>← Market Inmobiliario</a>
-<strong>Solicitud de búsqueda</strong>
-</header>
+<header><a href="./">← Market Inmobiliario</a><strong>Registro de comprador</strong></header>
 <main>
-<h1>Encuentra una propiedad que sí se ajuste a ti</h1>
-<p class="intro">Cuéntanos qué necesitas. Primero registraremos tu solicitud y después revisaremos coincidencias exactas y alternativas similares. No mostramos propiedades antes de recibir tus respuestas.</p>
-
+<h1>¡Bienvenido a Market!</h1>
+<p class="intro">Regístrate para conocer las propiedades disponibles.</p>
 <form id="buyerForm">
 <div class="grid">
-<div class="field"><label for="full_name">Nombre completo *</label><input id="full_name" name="full_name" maxlength="160" autocomplete="name" required></div>
+<div class="field"><label for="first_name">Nombre *</label><input id="first_name" name="first_name" maxlength="80" autocomplete="given-name" required></div>
+<div class="field"><label for="last_name">Apellido *</label><input id="last_name" name="last_name" maxlength="80" autocomplete="family-name" required></div>
 <div class="field"><label for="phone">Teléfono *</label><input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel" required></div>
-<div class="field full"><label for="email">Correo electrónico *</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" required></div>
+<div class="field"><label for="email">Correo electrónico *</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" required></div>
+<div class="field"><label for="budget_text">Presupuesto *</label><input id="budget_text" name="budget_text" maxlength="160" placeholder="Ej. $2,500,000 MXN" required></div>
+<div class="field"><label for="credit_type">Forma de pago *</label><select id="credit_type" name="credit_type" required><option value="">Selecciona</option><option>Crédito bancario</option><option>Infonavit</option><option>Cofinavit</option><option>Fovissste</option><option>ISSFAM</option><option>Caja popular</option><option>Recursos propios</option><option>Otra</option></select></div>
 </div>
-
 <fieldset>
-<legend>¿Qué tipo de propiedad buscas? * (máximo 2)</legend>
-<div class="types" id="propertyTypes">
-<label class="type-option"><input type="checkbox" value="Casa"> Casa</label>
-<label class="type-option"><input type="checkbox" value="Departamento"> Departamento</label>
-<label class="type-option"><input type="checkbox" value="Terreno"> Terreno</label>
-<label class="type-option"><input type="checkbox" value="Local comercial"> Local comercial</label>
-<label class="type-option"><input type="checkbox" value="Bodega"> Bodega</label>
-<label class="type-option"><input type="checkbox" value="Desarrollo / preventa"> Desarrollo / preventa</label>
+<legend>¿Quieres recibir notificaciones de nuevas propiedades publicadas?</legend>
+<div class="choice-row">
+<label class="choice"><input type="radio" name="notifications_consent" value="true" required> Sí, quiero recibirlas</label>
+<label class="choice"><input type="radio" name="notifications_consent" value="false" required> No, gracias</label>
 </div>
-<p class="hint">Puedes seleccionar una o dos opciones.</p>
+<p class="hint">Si aceptas, recibirás un aviso diario a las 8:15 a. m. con las propiedades publicadas el día anterior. Puedes retirar tu consentimiento cuando quieras.</p>
 </fieldset>
-
-<fieldset>
-<legend>Ubicación y objetivo</legend>
-<div class="grid">
-<div class="field"><label for="location">Zona, ciudad o municipio *</label><input id="location" name="location" maxlength="240" placeholder="Ej. Puerto Vallarta, Tepic, Nuevo Nayarit" required></div>
-<div class="field"><label for="objective">¿Qué deseas hacer? *</label><select id="objective" name="objective" required><option value="">Selecciona</option><option>Comprar</option><option>Rentar</option><option>Invertir</option></select></div>
-</div>
-</fieldset>
-
-<fieldset>
-<legend>Características</legend>
-<div class="grid">
-<div class="field"><label for="bedrooms">Recámaras mínimas</label><select id="bedrooms" name="bedrooms"><option value="">Sin preferencia</option><option value="0">Estudio / 0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5 o más</option></select></div>
-<div class="field"><label for="bathrooms">Baños mínimos</label><input id="bathrooms" name="bathrooms" type="number" min="0" max="50" step="0.5" inputmode="decimal" placeholder="Ej. 2.5"></div>
-<div class="field"><label for="levels">Plantas</label><select id="levels" name="levels"><option value="">Sin preferencia</option><option value="1">1 planta</option><option value="2">2 plantas</option><option value="3">3 o más</option></select></div>
-<div class="field"><label for="budget_text">Presupuesto aproximado</label><input id="budget_text" name="budget_text" maxlength="160" placeholder="Ej. Hasta $2,000,000 MXN"></div>
-<div class="field"><label for="credit_type">¿Con qué pagarías?</label><select id="credit_type" name="credit_type"><option value="">Por definir</option><option>Recursos propios</option><option>Infonavit</option><option>Fovissste</option><option>Crédito bancario</option><option>Cofinavit</option><option>Otro crédito</option><option>Combinación de recursos</option></select></div>
-<div class="field"><label for="purchase_stage">Etapa de compra</label><select id="purchase_stage" name="purchase_stage"><option value="">Por definir</option><option>Solo estoy explorando</option><option>Busco comprar pronto</option><option>Ya tengo crédito autorizado</option><option>Estoy comparando opciones</option><option>Necesito asesoría para iniciar</option></select></div>
-<div class="field full"><label for="needs">¿Qué más necesitas o qué es indispensable?</label><textarea id="needs" name="needs" maxlength="2000" placeholder="Ej. Cerca de escuelas, acepta mascotas, patio, uso comercial, entrega inmediata..."></textarea></div>
-</div>
-</fieldset>
-
-<fieldset>
-<legend>Seguimiento</legend>
-<label class="consent"><input id="notifications_consent" name="notifications_consent" type="checkbox"> Acepto recibir avisos cuando se publiquen propiedades que coincidan con mi búsqueda.</label>
-<p class="hint">Tus datos se utilizan para atender esta solicitud. No se publican en el catálogo.</p>
-</fieldset>
-
-<div style="position:absolute;left:-10000px" aria-hidden="true">
-<label for="website">No llenar</label><input id="website" name="website" tabindex="-1" autocomplete="off">
-</div>
-<div class="actions">
-<button id="submitButton" type="submit">Enviar solicitud y buscar coincidencias</button>
-<span id="status" role="status" aria-live="polite"></span>
-</div>
+<div style="position:absolute;left:-10000px" aria-hidden="true"><label for="website">No llenar</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+<div class="actions"><button id="submitButton" type="submit">REGISTRARME Y ENTRAR</button><span id="status" role="status" aria-live="polite"></span></div>
 </form>
-
-<section class="results" id="results" aria-live="polite">
-<h2>Resultados de tu búsqueda</h2>
-<div id="exactResults"></div>
-<div id="similarResults"></div>
-</section>
+<section class="results" id="results" aria-live="polite"><h2>Propiedades publicadas</h2><div id="exactResults"></div><div id="similarResults"></div></section>
 </main>
-<footer><a href="./">Market Inmobiliario</a> · Barrio Digital</footer>
-
+<footer>Market Inmobiliario · Barrio Digital</footer>
 <script>
-const SUPABASE_URL = "https://yzpcvzmunxhykgbjncml.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_MIZuV3tMQUe0q24U4WFZVQ_TY04S3It";
-const FUNCTION_URL = SUPABASE_URL + "/functions/v1/market-buyer-request";
-const form = document.getElementById("buyerForm");
-const button = document.getElementById("submitButton");
-const status = document.getElementById("status");
-const results = document.getElementById("results");
-const exactContainer = document.getElementById("exactResults");
-const similarContainer = document.getElementById("similarResults");
-const BUYER_DRAFT_KEY="market_buyer_request_draft_v1";
-const buyerSession=(()=>{try{return JSON.parse(localStorage.getItem("market_buyer_session_v1")||"null")}catch{return null}})();
-if(!buyerSession||!buyerSession.phone){location.replace("./");}
-function saveBuyerDraft(){
-  const draft={};
-  for(const element of form.elements){
-    if(!element.name||element.type==="file"||element.name==="website")continue;
-    if(element.type==="checkbox")draft[element.name]=element.checked;
-    else if(element.type==="radio"){if(element.checked)draft[element.name]=element.value;}
-    else draft[element.name]=element.value;
-  }
-  draft.property_types=[...document.querySelectorAll('#propertyTypes input:checked')].map(el=>el.value);
-  try{localStorage.setItem(BUYER_DRAFT_KEY,JSON.stringify(draft));}catch(error){console.warn("No se pudo guardar el borrador",error);}
+const SUPABASE_URL="https://yzpcvzmunxhykgbjncml.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_MIZuV3tMQUe0q24U4WFZVQ_TY04S3It";
+const FUNCTION_URL=SUPABASE_URL+"/functions/v1/market-buyer-request";
+const form=document.getElementById("buyerForm");
+const button=document.getElementById("submitButton");
+const status=document.getElementById("status");
+const results=document.getElementById("results");
+function addMatches(container,title,matches,emptyText){
+ const heading=document.createElement("h3");heading.textContent=title;container.appendChild(heading);
+ if(!matches.length){const p=document.createElement("p");p.textContent=emptyText;container.appendChild(p);return;}
+ matches.forEach(item=>{
+  const card=document.createElement("article");card.className="match-card";
+  const name=document.createElement("h3");name.textContent=item.title||"Propiedad disponible";
+  const meta=document.createElement("p");meta.className="match-meta";
+  const price=item.price_amount==null?"Precio por consultar":new Intl.NumberFormat("es-MX",{style:"currency",currency:item.currency||"MXN",maximumFractionDigits:0}).format(item.price_amount);
+  meta.textContent=[item.property_type,item.operation,[item.zone,item.city,item.state].filter(Boolean).join(", "),price].filter(Boolean).join(" · ");
+  const desc=document.createElement("p");desc.className="match-meta";desc.textContent=item.description||"";
+  card.append(name,meta,desc);
+  const photos=Array.isArray(item.image_paths)?item.image_paths:[];
+  const photo=photos.find(path=>/^https:\/\//i.test(path));
+  if(photo){const img=document.createElement("img");img.src=photo;img.alt=item.title||"Propiedad";img.loading="lazy";img.style.cssText="width:100%;max-height:230px;object-fit:cover;border-radius:10px";card.appendChild(img);}
+  container.appendChild(card);
+ });
 }
-function restoreBuyerDraft(){
-  try{
-    const draft=JSON.parse(localStorage.getItem(BUYER_DRAFT_KEY)||"{}");
-    for(const element of form.elements){
-      if(!element.name||element.type==="file"||!(element.name in draft))continue;
-      if(element.type==="checkbox")element.checked=Boolean(draft[element.name]);
-      else if(element.type==="radio")element.checked=element.value===draft[element.name];
-      else element.value=draft[element.name];
-    }
-    if(Array.isArray(draft.property_types)){
-      document.querySelectorAll('#propertyTypes input[type="checkbox"]').forEach(el=>el.checked=draft.property_types.includes(el.value));
-    }
-    if(Object.keys(draft).length)status.textContent="Recuperamos tus respuestas guardadas. Puedes continuar donde te quedaste.";
-  }catch(error){console.warn("No se pudo recuperar el borrador",error);}
-}
-form.addEventListener("input",saveBuyerDraft);
-form.addEventListener("change",saveBuyerDraft);
-window.addEventListener("pagehide",saveBuyerDraft);
-restoreBuyerDraft();
-try{const s=JSON.parse(localStorage.getItem("market_buyer_session_v1")||"null");if(s){for(const [k,id] of [["name","full_name"],["phone","phone"],["email","email"],["budget","budget_text"],["credit","credit_type"]]){const el=document.getElementById(id);if(el&&s[k]&&!el.value)el.value=s[k];}}}catch{}
-const incoming=new URLSearchParams(location.search);
-if(incoming.get("from_main")==="1"){
- const map={full_name:"full_name",phone:"phone",email:"email",budget_text:"budget_text",location:"location",credit_type:"credit_type",needs:"needs"};
- for(const [param,id] of Object.entries(map)){const value=incoming.get(param);if(value!==null&&value!=="")document.getElementById(id).value=value;}
- if(incoming.get("resources")==="Recursos propios")document.getElementById("credit_type").value="Recursos propios";
- const requestedTypes=[incoming.get("property_type"),incoming.get("property_type_2")].filter(Boolean);
- requestedTypes.forEach(requestedType=>{const option=[...document.querySelectorAll('#propertyTypes input')].find(el=>el.value===requestedType);if(option)option.checked=true;});
- const purpose=incoming.get("purpose");
- if(purpose==="Inversión")document.getElementById("objective").value="Invertir";
- else if(purpose==="Primera vivienda"||purpose==="Segunda vivienda")document.getElementById("objective").value="Comprar";
- const needsFromSearch=incoming.get("needs");if(needsFromSearch)document.getElementById("needs").value=needsFromSearch;
- status.textContent="Completamos el formulario con los datos de tu búsqueda inicial. Revisa y envía para consultar coincidencias.";
- saveBuyerDraft();
-}
-document.querySelector("[data-market-back]")?.addEventListener("click",event=>{
-  const referrer=document.referrer;
-  if(history.length>1&&referrer){
-    try{if(new URL(referrer).origin===location.origin){event.preventDefault();history.back();}}catch{}
-  }
-});
-
-
-document.querySelectorAll('#propertyTypes input[type="checkbox"]').forEach((input) => {
-  input.addEventListener("change", () => {
-    const selected = [...document.querySelectorAll('#propertyTypes input:checked')];
-    if (selected.length > 2) {
-      input.checked = false;
-      status.textContent = "Selecciona máximo dos tipos de propiedad.";
-    } else {
-      status.textContent = "";
-    }
-  });
-});
-
-function addMatches(container, title, matches, emptyText) {
-  const heading = document.createElement("h3");
-  heading.textContent = title;
-  container.appendChild(heading);
-  if (!matches.length) {
-    const p = document.createElement("p");
-    p.textContent = emptyText;
-    container.appendChild(p);
-    return;
-  }
-  matches.forEach((item) => {
-    const card = document.createElement("article");
-    card.className = "match-card";
-    const name = document.createElement("h3");
-    name.textContent = item.title || "Propiedad disponible";
-    const meta = document.createElement("p");
-    meta.className = "match-meta";
-    const price = item.price_amount == null ? "Precio por consultar" :
-      new Intl.NumberFormat("es-MX", { style:"currency", currency:item.currency || "MXN", maximumFractionDigits:0 }).format(item.price_amount);
-    meta.textContent = [item.property_type, item.operation, [item.zone,item.city,item.state].filter(Boolean).join(", "), price].filter(Boolean).join(" · ");
-    const advisor = document.createElement("p");
-    advisor.className = "match-meta";
-    advisor.textContent = item.advisor?.display_name ? "Asesor: " + item.advisor.display_name : "";
-    card.append(name, meta, advisor);
-    if (item.advisor?.profile_url) {
-      const profile = document.createElement("a");
-      profile.href = item.advisor.profile_url;
-      profile.target = "_blank";
-      profile.rel = "noopener noreferrer";
-      profile.textContent = "Ver perfil del asesor";
-      profile.style.color = "#d4af37";
-      profile.style.fontWeight = "700";
-      profile.style.textDecoration = "none";
-      card.appendChild(profile);
-    }
-    container.appendChild(card);
-  });
-}
-
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  status.textContent = "";
-  results.style.display = "none";
-  exactContainer.replaceChildren();
-  similarContainer.replaceChildren();
-
-  const property_types = [...document.querySelectorAll('#propertyTypes input:checked')].map((el) => el.value);
-  if (property_types.length < 1 || property_types.length > 2) {
-    status.textContent = "Selecciona uno o dos tipos de propiedad.";
-    return;
-  }
-
-  const data = Object.fromEntries(new FormData(form).entries());
-  data.property_types = property_types;
-  data.bedrooms = data.bedrooms || null;
-  data.bathrooms = data.bathrooms || null;
-  data.levels = data.levels || null;
-  data.notifications_consent = document.getElementById("notifications_consent").checked;
-  button.disabled = true;
-  button.textContent = "Registrando solicitud...";
-  status.textContent = "Guardando tus respuestas de forma segura.";
-
-  try {
-    const response = await fetch(FUNCTION_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_PUBLISHABLE_KEY
-      },
-      body: JSON.stringify(data)
-    });
-    const payload = await response.json();
-    if (!response.ok || !payload.ok) throw new Error(payload.error || "No fue posible completar la búsqueda.");
-
-    addMatches(exactContainer, "Coincidencias exactas", payload.exact_matches || [],
-      "Por ahora no encontramos una coincidencia exacta con todos tus requisitos.");
-    addMatches(similarContainer, "Opciones similares", payload.similar_matches || [],
-      "Todavía no hay opciones similares publicadas para estos criterios.");
-    results.style.display = "block";
-    localStorage.removeItem(BUYER_DRAFT_KEY);
-    status.textContent = "Solicitud registrada. Tu folio es " + payload.request_id + ".";
-    if (payload.matching_pending) status.textContent += " La revisión de propiedades quedó pendiente.";
-    results.scrollIntoView({ behavior:"smooth", block:"start" });
-  } catch (error) {
-    status.textContent = error.message || "Ocurrió un error. Inténtalo más tarde.";
-  } finally {
-    button.disabled = false;
-    button.textContent = "Enviar solicitud y buscar coincidencias";
-  }
+form.addEventListener("submit",async event=>{
+ event.preventDefault();status.textContent="";button.disabled=true;button.textContent="Registrando…";
+ const data=Object.fromEntries(new FormData(form).entries());
+ data.notifications_consent=data.notifications_consent==="true";
+ data.website=data.website||"";
+ try{
+  const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify(data)});
+  const payload=await response.json();
+  if(!response.ok||!payload.ok)throw new Error(payload.error||"No fue posible completar el registro.");
+  const name=data.first_name+" "+data.last_name;
+  try{localStorage.setItem("market_buyer_session_v1",JSON.stringify({name,first_name:data.first_name,last_name:data.last_name,phone:data.phone,email:data.email,budget:data.budget_text,credit:data.credit_type,registered:true,request_id:payload.request_id}));}catch{}
+  addMatches(document.getElementById("exactResults"),"Propiedades para revisar",payload.exact_matches||[], "Tu registro quedó guardado. Todavía no hay propiedades publicadas para mostrarte.");
+  addMatches(document.getElementById("similarResults"),"Otras opciones",payload.similar_matches||[],"");
+  results.style.display="block";
+  status.textContent="Registro guardado correctamente.";
+  button.textContent="REGISTRADO";
+  if(payload.matching_pending)status.textContent+=" Las propiedades se están preparando para consulta.";
+  results.scrollIntoView({behavior:"smooth",block:"start"});
+  if((payload.exact_matches||[]).length===0&&(payload.similar_matches||[]).length===0){setTimeout(()=>{location.href="catalogo.html";},2200);}
+ }catch(error){status.textContent=error.message||"Ocurrió un error. Inténtalo nuevamente.";button.disabled=false;button.textContent="REGISTRARME Y ENTRAR";}
 });
 </script>
+<script src="./market-analytics.js" defer></script>
 </body>
 </html>

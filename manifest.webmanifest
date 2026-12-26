@@ -1,225 +1,33 @@
-name: Market Inmobiliario Android APK
-
-on:
-  workflow_dispatch:
-  push:
-    paths:
-      - "package.json"
-      - "capacitor.config.ts"
-      - "assets/**"
-      - "www/**"
-      - "catalogo.html"
-      - "index.html"
-      - "compradores.html"
-      - "propietario.html"
-      - "manifest.webmanifest"
-      - "service-worker.js"
-      - "images/icon-192.png"
-      - "images/icon-512.png"
-      - ".github/workflows/android-apk.yml"
-
-permissions:
-  contents: read
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    env:
-      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Prepare complete official Android branding
-        run: |
-          python3 -m venv .venv-assets
-          .venv-assets/bin/pip install --quiet pillow
-          .venv-assets/bin/python - <<'PY'
-          from PIL import Image
-          from pathlib import Path
-
-          source_path = Path("images/icon-512.png")
-          if not source_path.is_file():
-              raise SystemExit("Official source icon images/icon-512.png is missing")
-          source = Image.open(source_path).convert("RGBA")
-          if source.width < 192 or source.height < 192:
-              raise SystemExit("Official source icon is too small")
-
-          assets = Path("assets")
-          assets.mkdir(exist_ok=True)
-
-          icon = source.resize((1024, 1024), Image.Resampling.LANCZOS)
-          icon.save(assets / "icon-only.png")
-
-          foreground = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
-          mark = source.copy()
-          mark.thumbnail((680, 680), Image.Resampling.LANCZOS)
-          foreground.alpha_composite(mark, ((1024 - mark.width) // 2, (1024 - mark.height) // 2))
-          foreground.save(assets / "icon-foreground.png")
-
-          Image.new("RGB", (1024, 1024), "#0a0a0a").save(assets / "icon-background.png")
-
-          splash = Image.new("RGBA", (2732, 2732), "#0a0a0a")
-          splash_mark = source.copy()
-          splash_mark.thumbnail((1500, 1500), Image.Resampling.LANCZOS)
-          splash.alpha_composite(splash_mark, ((2732 - splash_mark.width) // 2, (2732 - splash_mark.height) // 2))
-          splash.convert("RGB").save(assets / "splash.png")
-
-          for name in ("icon-only.png", "icon-foreground.png", "icon-background.png", "splash.png"):
-              path = assets / name
-              if not path.is_file() or path.stat().st_size < 1000:
-                  raise SystemExit(f"Invalid generated branding asset: {path}")
-          print("Official Market Inmobiliario branding assets prepared.")
-          PY
-
-      - name: Generate Android project
-        run: npx cap add android
-
-      - name: Generate Android launcher and splash assets
-        run: npx capacitor-assets generate --android
-
-      - name: Force official launcher icon in Android manifest
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import xml.etree.ElementTree as ET
-
-          manifest = Path("android/app/src/main/AndroidManifest.xml")
-          if not manifest.is_file():
-              raise SystemExit("AndroidManifest.xml is missing")
-
-          android_ns = "http://schemas.android.com/apk/res/android"
-          ET.register_namespace("android", android_ns)
-          tree = ET.parse(manifest)
-          root = tree.getroot()
-          app = root.find("application")
-          if app is None:
-              raise SystemExit("Manifest has no application element")
-
-          app.set(f"{{{android_ns}}}icon", "@mipmap/ic_launcher")
-          app.set(f"{{{android_ns}}}roundIcon", "@mipmap/ic_launcher_round")
-          tree.write(manifest, encoding="utf-8", xml_declaration=True)
-
-          required = [
-              "android/app/src/main/res/mipmap-ldpi/ic_launcher.png",
-              "android/app/src/main/res/mipmap-mdpi/ic_launcher.png",
-              "android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
-              "android/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
-              "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
-              "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
-              "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
-              "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
-          ]
-          for item in required:
-              path = Path(item)
-              if not path.is_file() or path.stat().st_size == 0:
-                  raise SystemExit(f"Missing official launcher resource: {item}")
-
-          text = manifest.read_text()
-          if 'android:icon="@mipmap/ic_launcher"' not in text:
-              raise SystemExit("Manifest does not explicitly reference official launcher icon")
-          if 'android:roundIcon="@mipmap/ic_launcher_round"' not in text:
-              raise SystemExit("Manifest does not explicitly reference official round launcher icon")
-          print("Manifest explicitly points to generated official launcher icons.")
-          PY
-
-      - name: Sync Capacitor
-        run: npx cap sync android
-
-      - name: Re-verify launcher after Capacitor sync
-        run: |
-          grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
-          grep -q 'android:roundIcon="@mipmap/ic_launcher_round"' android/app/src/main/AndroidManifest.xml
-          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-          echo "Official launcher references survived Capacitor sync."
-
-      - name: Build debug APK
-        run: |
-          cd android
-          ./gradlew assembleDebug
-
-      - name: Configure permanent release signing
-        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.KEYSTORE_PASSWORD != '' && env.KEY_ALIAS != '' && env.KEY_PASSWORD != '' }}
-        run: |
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/market-inmobiliario-release.jks
-          cat >> android/gradle.properties <<EOF
-          MARKET_STORE_FILE=market-inmobiliario-release.jks
-          MARKET_STORE_PASSWORD=$KEYSTORE_PASSWORD
-          MARKET_KEY_ALIAS=$KEY_ALIAS
-          MARKET_KEY_PASSWORD=$KEY_PASSWORD
-          EOF
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("android/app/build.gradle")
-          s = p.read_text()
-          s += """
-
-          android {
-              signingConfigs {
-                  release {
-                      storeFile file(MARKET_STORE_FILE)
-                      storePassword MARKET_STORE_PASSWORD
-                      keyAlias MARKET_KEY_ALIAS
-                      keyPassword MARKET_KEY_PASSWORD
-                  }
-              }
-              buildTypes {
-                  release {
-                      signingConfig signingConfigs.release
-                      minifyEnabled false
-                  }
-              }
-          }
-          """
-          p.write_text(s)
-          PY
-
-      - name: Build signed release APK
-        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.KEYSTORE_PASSWORD != '' && env.KEY_ALIAS != '' && env.KEY_PASSWORD != '' }}
-        run: |
-          cd android
-          ./gradlew assembleRelease
-
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: market-inmobiliario-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload signed release APK
-        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.KEYSTORE_PASSWORD != '' && env.KEY_ALIAS != '' && env.KEY_PASSWORD != '' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: market-inmobiliario-signed-release
-          path: android/app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Report signing status
-        if: always()
-        run: |
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "Release signing secrets detected."
-          else
-            echo "Release signing secrets are not configured. Only the debug APK will be produced."
-          fi
+{
+  "id": "./",
+  "name": "Market Inmobiliario",
+  "short_name": "Market",
+  "description": "Encuentra propiedades, asesores e inmobiliarias en Riviera Nayarit y Puerto Vallarta.",
+  "lang": "es-MX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "icons": [
+    {
+      "src": "./images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

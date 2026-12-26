@@ -93,8 +93,8 @@ jobs:
           Image.new("RGB", (1024, 1024), "#0a0a0a").save(assets / "icon-background.png")
 
           splash = Image.new("RGBA", (2732, 2732), "#0a0a0a")
-          splash_mark = source.copy()
-          splash_mark.thumbnail((1500, 1500), Image.Resampling.LANCZOS)
+          splash_mark = artwork.copy()
+          splash_mark.thumbnail((1900, 1900), Image.Resampling.LANCZOS)
           splash.alpha_composite(splash_mark, ((2732 - splash_mark.width) // 2, (2732 - splash_mark.height) // 2))
           splash.convert("RGB").save(assets / "splash.png")
 

@@ -73,10 +73,11 @@ h1,h2,h3{font-family:'Playfair Display',serif;color:#d4af37}h1{font-size:clamp(3
   if(refreshing)return;
   refreshing=true;refreshButton.disabled=true;refreshButton.textContent="Actualizando…";syncStatus.textContent="Leyendo índices de asesores…";
   try{
-   const response=await fetch("https://yzpcvzmunxhykgbjncml.supabase.co/rest/v1/rpc/market_public_catalog",{method:"POST",headers:{apikey:"sb_publishable_MIZuV3tMQUe0q24U4WFZVQ_TY04S3It","Content-Type":"application/json"},body:"{}"});
+   const response=await fetch("https://yzpcvzmunxhykgbjncml.supabase.co/functions/v1/market-public-catalog",{cache:"no-store"});
    if(!response.ok)throw Error("No fue posible consultar el catálogo público.");
-   const records=await response.json();
-   properties=(Array.isArray(records)?records:[]).filter(data=>!only||norm(data.advisor_slug)===norm(only)).map(data=>({
+   const catalog=await response.json();
+   const records=Array.isArray(catalog.items)?catalog.items:[];
+   properties=records.filter(data=>!only||norm(data.advisor_slug)===norm(only)).map(data=>({
     data:{...data,title:data.title,titulo:data.title,property_type:data.property_type,description:data.description,price_amount:data.price_amount,currency:data.currency,city:data.city,state:data.state,zone:data.zone,features:data.features,photos:data.image_paths||[],image:(data.image_paths||[])[0],availability:data.availability},
     advisor:{nombre:data.advisor_name||"Asesor"},
     baseUrl:location.href

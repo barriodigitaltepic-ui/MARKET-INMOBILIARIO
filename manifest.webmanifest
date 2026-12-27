@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Market Inmobiliario",
-  "short_name": "Market",
-  "description": "Encuentra propiedades, asesores e inmobiliarias en Riviera Nayarit y Puerto Vallarta.",
+  "name": "Marketing Inmobiliario",
+  "short_name": "Marketing",
+  "description": "Marketing Inmobiliario: propiedades, asesores e inmobiliarias en Riviera Nayarit y Puerto Vallarta.",
   "lang": "es-MX",
   "start_url": "./",
   "scope": "./",

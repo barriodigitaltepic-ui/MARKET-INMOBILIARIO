@@ -14,7 +14,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:#090909;color:#f4f1e8;font-family:Montserrat,sans-serif}
-.hero{height:clamp(210px,38vh,390px);background:url('images/market-hero.jpg') center 48%/cover no-repeat}
+.hero{width:100%;background:#090909;display:block;overflow:hidden}.hero img{display:block;width:100%;height:auto;object-fit:contain;object-position:center}
 main{width:min(1080px,94%);margin:0 auto 42px}
 .promo{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:22px 0;padding:17px 20px;border:1px solid #b9973b;border-radius:7px;background:#15130e}
 .promo h1{margin:0;color:#d4af37;font:600 clamp(20px,3vw,28px) 'Playfair Display',serif}
@@ -65,7 +65,7 @@ footer{padding:18px 12px;background:#000;color:#888;font-size:10px;text-align:ce
 </style>
 </head>
 <body>
-<section class="hero" role="img" aria-label="Fotografía principal de Marketing Inmobiliario"></section>
+<section class="hero" aria-label="Portada de Marketing Inmobiliario"><img src="images/market-hero.jpg" alt="Portada de Marketing Inmobiliario"></section>
 <main>
 <section class="promo">
  <div><h1>Recibe promociones</h1><p>Déjanos tus datos básicos y recibe información de nuevas oportunidades.</p></div>
@@ -131,12 +131,11 @@ footer{padding:18px 12px;background:#000;color:#888;font-size:10px;text-align:ce
    if(!r.ok)throw Error("catalog unavailable");
    const data=await r.json();
    const records=Array.isArray(data.items)?data.items:[];
-   properties=records.length?records:demo;
+   properties=records;
    lastSuccess=Date.now();render();
    if(!records.length)status.textContent="Vista de demostración: las tres fichas están marcadas como EJEMPLO.";
   }catch(e){
-   if(!properties.length)properties=demo;
-   render();status.textContent="Vista de demostración. No se pudo actualizar el inventario publicado.";
+   render();status.textContent="No se pudo actualizar el inventario publicado. Reintentaremos automáticamente.";
   }finally{loading=false}
  }
  [q,kind,op].forEach(el=>el.addEventListener(el===q?"input":"change",render));

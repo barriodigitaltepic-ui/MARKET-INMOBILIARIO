@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>Notificaciones | Marketing Inmobiliario</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#090909;color:#f4f1e8;font-family:Arial,sans-serif}
+header{padding:18px 5%;border-bottom:1px solid #51472e}
+header a{color:#d4af37;text-decoration:none;font-weight:bold}
+main{width:min(620px,92%);margin:42px auto}
+h1{color:#d4af37;font-family:Georgia,serif}
+p{color:#c7c1b6;line-height:1.6}
+button{min-height:44px;padding:10px 18px;border:1px solid #d4af37;border-radius:5px;background:#d4af37;color:#090909;font-weight:bold}
+button.secondary{background:transparent;color:#e4c65f}
+#status{min-height:24px;margin-top:16px;color:#e4c65f}
+</style>
+</head>
+<body>
+<header><a href="./">← MARKETING INMOBILIARIO</a></header>
+<main>
+<h1>Mis notificaciones</h1>
+<p>Desde aquí puedes desactivar las alertas de nuevas propiedades en este dispositivo. Seguirás teniendo acceso al catálogo y a todas las publicaciones.</p>
+<button id="off" class="secondary">DESACTIVAR NOTIFICACIONES</button>
+<p id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+(async()=>{
+ const status=document.getElementById("status"),button=document.getElementById("off");
+ const endpoint="https://yzpcvzmunxhykgbjncml.supabase.co/functions/v1/market-push";
+ const key="sb_publishable_MIZuV3tMQUe0q24U4WFZVQ_TY04S3It";
+ try{
+  if(!("serviceWorker" in navigator)){status.textContent="Este navegador no tiene una suscripción push disponible.";return}
+  const reg=await navigator.serviceWorker.getRegistration("./");
+  const sub=reg?await reg.pushManager.getSubscription():null;
+  if(!sub){status.textContent="No hay notificaciones activas en este dispositivo.";button.disabled=true;return}
+  status.textContent="Hay una suscripción de notificaciones en este dispositivo.";
+  button.addEventListener("click",async()=>{
+   button.disabled=true;status.textContent="Desactivando…";
+   try{
+    const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":key},body:JSON.stringify({action:"unsubscribe",endpoint:sub.endpoint})});
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok||!data.ok)throw new Error(data.error||"No se pudo desactivar.");
+    await sub.unsubscribe();
+    localStorage.removeItem("market_push_endpoint");
+    localStorage.removeItem("market_interest_submission_id");
+    status.textContent="Notificaciones desactivadas en este dispositivo.";
+   }catch(e){status.textContent=e.message;button.disabled=false}
+  });
+ }catch(e){status.textContent="No se pudo consultar el estado de las notificaciones."}
+})();
+</script>
+</body>
+</html>

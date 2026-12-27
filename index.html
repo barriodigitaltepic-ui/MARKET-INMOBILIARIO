@@ -649,12 +649,9 @@ footer {
       if (!response.ok) throw new Error("No fue posible consultar el inventario.");
       const catalog = await response.json();
       const records = Array.isArray(catalog.items) ? catalog.items : [];
-      properties = records.filter(item =>
-        item.status === "published" ||
-        item.publicada === true ||
-        item.publicado === true ||
-        item.estado === "published"
-      );
+      // market-public-catalog ya entrega exclusivamente propiedades publicadas.
+      // No filtrar por status: ese campo no forma parte de la respuesta del RPC.
+      properties = records;
       lastSuccess = Date.now();
       render();
     } catch (error) {

@@ -41,10 +41,10 @@ footer{padding:20px;color:#888;text-align:center;font-size:10px}
 <div class="field full"><label for="full_name">Nombre *</label><input id="full_name" name="full_name" maxlength="160" autocomplete="name" required></div>
 <div class="field"><label for="email">Correo electrónico (opcional)</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email"></div>
 <div class="field"><label for="phone">Teléfono (opcional)</label><input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel"></div>
-<div class="field"><label for="budget">Presupuesto (opcional)</label><input id="budget" name="budget" maxlength="160" placeholder="Ej. $2,000,000"></div>
+<div class="field"><label for="budget">Presupuesto o valor de la propiedad (opcional)</label><input id="budget" name="budget" maxlength="160" placeholder="Ej. $2,000,000 MXN"></div>
 <div class="field"><label for="credit">Forma de pago o crédito (opcional)</label><select id="credit" name="credit"><option value="">Prefiero no indicarlo</option><option>Recursos propios</option><option>Crédito bancario</option><option>Infonavit</option><option>Cofinavit</option><option>Fovissste</option><option>Otro</option></select></div>
 <div class="field full"><label for="profile">¿Cuál es tu perfil? *</label><select id="profile" name="profile" required><option value="">Selecciona una opción</option><option value="comprador">Comprador</option><option value="asesor">Asesor inmobiliario</option><option value="propietario">Propietario</option></select></div>
-<div class="field full"><small>Solo usaremos estos datos para atender tu solicitud. Al pulsar enviar por correo, tus respuestas se mandan directamente a Marketing Inmobiliario. Por WhatsApp se abrirá el chat con el mensaje preparado para que lo envíes.</small></div>
+<div class="field full"><label>¿Quieres recibir notificaciones de nuevas propiedades?</label><label style="display:flex;align-items:center;gap:10px;font-weight:400"><input id="notifications_consent" name="notifications_consent" type="checkbox" checked style="width:auto;min-height:auto;accent-color:#d4af37"> Sí, deseo recibir avisos de nuevas propiedades. Podré desactivarlos cuando quiera.</label><small>En Android o Chrome se solicitará permiso para mostrar notificaciones. Si no lo autorizas, podrás seguir utilizando la plataforma.</small></div><div class="field full"><small>Solo usaremos estos datos para atender tu solicitud. Al pulsar enviar por correo, tus respuestas se mandan directamente a Marketing Inmobiliario. Por WhatsApp se abrirá el chat con el mensaje preparado para que lo envíes.</small></div>
 <div class="field" style="position:absolute;left:-10000px" aria-hidden="true"><label for="website">No llenar</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 </div>
 <div class="actions">
@@ -69,12 +69,12 @@ footer{padding:20px;color:#888;text-align:center;font-size:10px}
   "Nombre: "+d.full_name,"Perfil: "+d.profile,
   "Correo: "+(d.email||"No proporcionado"),
   "Teléfono: "+(d.phone||"No proporcionado"),
-  "Presupuesto: "+(d.budget||"No indicado"),
+  "Presupuesto o valor de la propiedad: "+(d.budget||"No indicado"),\n  "Notificaciones de nuevas propiedades: "+(d.notifications_consent?"Sí":"No"),
   "Forma de pago/crédito: "+(d.credit||"No indicado")
  ].join("\n")}
  emailButton.addEventListener("click",async()=>{
   if(!valid())return;
-  const d=values();emailButton.disabled=true;emailButton.textContent="ENVIANDO…";status.textContent="Enviando tus respuestas directamente…";
+  const d=values();d.notifications_consent=document.getElementById("notifications_consent").checked;emailButton.disabled=true;emailButton.textContent="ENVIANDO…";status.textContent="Enviando tus respuestas directamente…";
   try{
    const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":key},body:JSON.stringify(d)});
    const result=await response.json().catch(()=>({}));
@@ -86,7 +86,7 @@ footer{padding:20px;color:#888;text-align:center;font-size:10px}
  });
  whatsappButton.addEventListener("click",()=>{
   if(!valid())return;
-  const url="https://wa.me/"+whatsapp+"?text="+encodeURIComponent(message(values()));
+  const d=values();d.notifications_consent=document.getElementById("notifications_consent").checked;const url="https://wa.me/"+whatsapp+"?text="+encodeURIComponent(message(d));
   window.open(url,"_blank","noopener,noreferrer");
  });
 })();

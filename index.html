@@ -417,6 +417,23 @@ footer {
     <p class="hero-note">Registro voluntario para búsquedas más específicas.</p>
   </div>
 </section>
+<section class="search-tools" role="search" aria-label="Buscar propiedades">
+  <input id="property-search" type="search" placeholder="Buscar por nombre, zona, ciudad o palabra..." aria-label="Buscar propiedades">
+  <select id="property-type" aria-label="Tipo de propiedad">
+    <option value="">Todos los tipos</option>
+    <option>Casa</option>
+    <option>Departamento</option>
+    <option>Terreno</option>
+    <option>Local comercial</option>
+    <option>Bodega</option>
+    <option>Desarrollo / preventa</option>
+  </select>
+  <select id="property-operation" aria-label="Operación">
+    <option value="">Venta y renta</option>
+    <option value="sale">Venta</option>
+    <option value="rent">Renta</option>
+  </select>
+</section>
 <main>
   <nav class="quick-links" aria-label="Accesos">
     <a href="asesor.html">Asesor</a>
@@ -447,23 +464,6 @@ footer {
         <h2>Todo el inventario</h2>
         <p>Propiedades publicadas por los asesores de Market.</p>
       </div>
-    </div>
-    <div class="search-tools" role="search" aria-label="Buscar propiedades">
-      <input id="property-search" type="search" placeholder="Buscar por nombre, zona, ciudad o palabra..." aria-label="Buscar propiedades">
-      <select id="property-type" aria-label="Tipo de propiedad">
-        <option value="">Todos los tipos</option>
-        <option>Casa</option>
-        <option>Departamento</option>
-        <option>Terreno</option>
-        <option>Local comercial</option>
-        <option>Bodega</option>
-        <option>Desarrollo / preventa</option>
-      </select>
-      <select id="property-operation" aria-label="Operación">
-        <option value="">Venta y renta</option>
-        <option value="sale">Venta</option>
-        <option value="rent">Renta</option>
-      </select>
     </div>
     <p class="inventory-status" id="inventory-status" role="status" aria-live="polite">Cargando propiedades publicadas…</p>
     <div class="property-list" id="property-list"></div>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>Recibe promociones | Marketing Inmobiliario</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#090909;color:#f4f1e8;font-family:Montserrat,sans-serif}
+header{padding:18px max(4%,calc((100% - 920px)/2));border-bottom:1px solid #393120}
+header a{color:#d4af37;text-decoration:none;font-size:12px;font-weight:700}
+main{width:min(760px,92%);margin:34px auto 60px}
+h1{margin:0;color:#d4af37;font:600 clamp(29px,5vw,42px) 'Playfair Display',serif}
+.intro{color:#c7c1b6;font-size:13px;line-height:1.6}
+form{margin-top:24px;padding:clamp(18px,4vw,30px);border:1px solid #51472e;border-radius:9px;background:#14120e}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.field{display:flex;flex-direction:column;gap:7px}
+.full{grid-column:1/-1}
+label{color:#e6dfce;font-size:12px;font-weight:600}
+input,select{width:100%;min-height:43px;padding:10px 12px;border:1px solid #51472e;border-radius:5px;background:#090909;color:#fff;font:inherit;font-size:13px}
+small{color:#aaa397;font-size:10px;line-height:1.5}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+button{min-height:44px;padding:10px 18px;border:0;border-radius:4px;background:#d4af37;color:#090909;font:700 11px Montserrat,sans-serif;cursor:pointer}
+button.secondary{border:1px solid #d4af37;background:transparent;color:#e4c65f}
+button:disabled{opacity:.55;cursor:wait}
+#status{min-height:22px;margin-top:14px;color:#e4c65f;font-size:12px}
+footer{padding:20px;color:#888;text-align:center;font-size:10px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.full{grid-column:auto}main{margin-top:24px}.actions button{width:100%}}
+</style>
+</head>
+<body>
+<header><a href="./">← VOLVER A MARKETING INMOBILIARIO</a></header>
+<main>
+<h1>Recibe promociones</h1>
+<p class="intro">Cuéntanos lo básico para compartirte oportunidades y explicarte cómo funciona Marketing Inmobiliario. Tu correo y teléfono son opcionales; puedes dejar ambos vacíos.</p>
+<form id="interestForm">
+<div class="grid">
+<div class="field full"><label for="full_name">Nombre *</label><input id="full_name" name="full_name" maxlength="160" autocomplete="name" required></div>
+<div class="field"><label for="email">Correo electrónico (opcional)</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email"></div>
+<div class="field"><label for="phone">Teléfono (opcional)</label><input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel"></div>
+<div class="field"><label for="budget">Presupuesto (opcional)</label><input id="budget" name="budget" maxlength="160" placeholder="Ej. $2,000,000"></div>
+<div class="field"><label for="credit">Forma de pago o crédito (opcional)</label><select id="credit" name="credit"><option value="">Prefiero no indicarlo</option><option>Recursos propios</option><option>Crédito bancario</option><option>Infonavit</option><option>Cofinavit</option><option>Fovissste</option><option>Otro</option></select></div>
+<div class="field full"><label for="profile">¿Cuál es tu perfil? *</label><select id="profile" name="profile" required><option value="">Selecciona una opción</option><option value="comprador">Comprador</option><option value="asesor">Asesor inmobiliario</option><option value="propietario">Propietario</option></select></div>
+<div class="field full"><small>Solo usaremos estos datos para atender tu solicitud. Al pulsar enviar por correo, tus respuestas se mandan directamente a Marketing Inmobiliario. Por WhatsApp se abrirá el chat con el mensaje preparado para que lo envíes.</small></div>
+<div class="field" style="position:absolute;left:-10000px" aria-hidden="true"><label for="website">No llenar</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+</div>
+<div class="actions">
+<button id="emailButton" type="button">ENVIAR POR CORREO</button>
+<button id="whatsappButton" class="secondary" type="button">ENVIAR POR WHATSAPP</button>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+</form>
+</main>
+<footer>© Marketing Inmobiliario</footer>
+<script>
+(()=>{
+ const form=document.getElementById("interestForm"),status=document.getElementById("status");
+ const emailButton=document.getElementById("emailButton"),whatsappButton=document.getElementById("whatsappButton");
+ const endpoint="https://yzpcvzmunxhykgbjncml.supabase.co/functions/v1/market-interest-submit";
+ const whatsapp="523113392436";
+ const key="sb_publishable_MIZuV3tMQUe0q24U4WFZVQ_TY04S3It";
+ function values(){return Object.fromEntries(new FormData(form).entries())}
+ function valid(){if(!form.reportValidity())return false;return true}
+ function message(d){return [
+  "Solicitud desde Marketing Inmobiliario","",
+  "Nombre: "+d.full_name,"Perfil: "+d.profile,
+  "Correo: "+(d.email||"No proporcionado"),
+  "Teléfono: "+(d.phone||"No proporcionado"),
+  "Presupuesto: "+(d.budget||"No indicado"),
+  "Forma de pago/crédito: "+(d.credit||"No indicado")
+ ].join("\n")}
+ emailButton.addEventListener("click",async()=>{
+  if(!valid())return;
+  const d=values();emailButton.disabled=true;emailButton.textContent="ENVIANDO…";status.textContent="Enviando tus respuestas directamente…";
+  try{
+   const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":key},body:JSON.stringify(d)});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||!result.ok)throw new Error(result.error||"No se pudo enviar. Inténtalo nuevamente.");
+   if(result.email_sent){status.textContent="¡Listo! Tus respuestas se enviaron directamente por correo a Marketing Inmobiliario."}
+   else{status.textContent=result.message||"Tus respuestas quedaron guardadas, pero el correo no se pudo enviar."}
+  }catch(e){status.textContent=e.message||"No se pudo completar el envío."}
+  finally{emailButton.disabled=false;emailButton.textContent="ENVIAR POR CORREO"}
+ });
+ whatsappButton.addEventListener("click",()=>{
+  if(!valid())return;
+  const url="https://wa.me/"+whatsapp+"?text="+encodeURIComponent(message(values()));
+  window.open(url,"_blank","noopener,noreferrer");
+ });
+})();
+</script>
+<script src="./market-analytics.js" defer></script>
+</body>
+</html>

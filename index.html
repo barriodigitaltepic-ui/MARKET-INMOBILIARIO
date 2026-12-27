@@ -3,693 +3,149 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a0a0a">
-<meta name="description" content="Explora el inventario inmobiliario de Riviera Nayarit y Puerto Vallarta. Market Inmobiliario de Barrio Digital.">
-<title>Market Inmobiliario | Riviera Nayarit y Puerto Vallarta</title>
+<meta name="theme-color" content="#090909">
+<meta name="description" content="Market Inmobiliario: propiedades de Riviera Nayarit, Bahía de Banderas y Puerto Vallarta.">
+<title>Market Inmobiliario | Barrio Digital</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
-<link rel="apple-touch-icon" href="images/icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="images/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#090909;color:#f4f1e8;font-family:Montserrat,sans-serif}
+.hero{height:clamp(210px,38vh,390px);background:url('images/market-hero.jpg') center 48%/cover no-repeat}
+main{width:min(1080px,94%);margin:0 auto 42px}
+.promo{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:22px 0;padding:17px 20px;border:1px solid #b9973b;border-radius:7px;background:#15130e}
+.promo h1{margin:0;color:#d4af37;font:600 clamp(20px,3vw,28px) 'Playfair Display',serif}
+.promo p{margin:5px 0 0;color:#c7c1b6;font-size:11px}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:8px 17px;border-radius:4px;background:#d4af37;color:#090909;text-decoration:none;font-size:11px;font-weight:700;white-space:nowrap}
+.heading{margin:26px 0 12px}
+.heading h2{margin:0;color:#d4af37;font:600 clamp(24px,3vw,33px) 'Playfair Display',serif}
+.heading p{margin:4px 0 0;color:#aaa397;font-size:11px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) 170px 145px;gap:8px;margin:0 0 12px}
+.tools input,.tools select{width:100%;min-width:0;height:38px;padding:7px 10px;border:1px solid #4a402b;border-radius:5px;background:#111;color:#f4f1e8;font:inherit;font-size:11px}
+.status{min-height:18px;margin:0 0 8px;color:#aaa397;font-size:10px}
+.list{display:flex;flex-direction:column;gap:8px}
+.card{display:grid;grid-template-columns:150px minmax(0,1fr) 112px;align-items:center;gap:14px;min-height:124px;padding:9px;border:1px solid #393120;border-radius:7px;background:#12110e}
+.photo{width:150px;height:104px;object-fit:cover;border-radius:4px;background:#090909}
+.info{min-width:0}
+.info h3{margin:0 0 4px;color:#e1c66d;font:600 17px/1.2 'Playfair Display',serif}
+.meta{margin:0 0 5px;color:#d1c6ad;font-size:10px}
+.description{margin:0;color:#c7c1b6;font-size:11px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0}
+.logo{width:54px;height:45px;object-fit:contain;padding:3px;border:1px solid #51472e;border-radius:4px;background:#090909}
+.advisor{max-width:106px;color:#aaa397;font-size:8px;text-align:center;overflow-wrap:anywhere}
+.view{display:flex;align-items:center;justify-content:center;min-height:31px;width:100%;padding:5px 6px;border:1px solid #b9973b;border-radius:4px;background:#d4af37;color:#090909;font-size:9px;font-weight:700;text-decoration:none;text-align:center;white-space:nowrap}
+.demo{color:#c6aa62;font-size:8px;letter-spacing:.5px}
+.empty{padding:20px;border:1px solid #393120;border-radius:6px;color:#c7c1b6;font-size:12px;text-align:center}
+footer{padding:18px 12px;background:#000;color:#888;font-size:10px;text-align:center}
+@media(max-width:680px){
+ main{width:95%}
+ .promo{margin:12px 0 18px;padding:12px;gap:9px}
+ .promo p{font-size:9px}
+ .cta{min-height:35px;padding:7px 10px;font-size:9px}
+ .tools{grid-template-columns:minmax(0,1fr) 112px}
+ .tools input{grid-column:1/-1}
+ .card{grid-template-columns:88px minmax(0,1fr) 66px;gap:8px;min-height:clamp(112px,calc((100svh - 250px)/3),158px);padding:7px}
+ .photo{width:88px;height:clamp(94px,calc((100svh - 270px)/3 - 12px),140px)}
+ .info h3{font-size:13px}
+ .meta{font-size:9px}
+ .description{font-size:9px;-webkit-line-clamp:3}
+ .logo{width:39px;height:34px}
+ .advisor{max-width:62px;font-size:7px}
+ .view{min-height:29px;padding:4px 3px;font-size:8px}
 }
-html {
-  scroll-behavior: smooth;
-}
-body {
-  margin: 0;
-  background: #090909;
-  color: #f4f1e8;
-  font-family: 'Montserrat', sans-serif;
-  line-height: 1.55;
-}
-a {
-  color: inherit;
-}
-.hero {
-  min-height: 390px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 48px 6%;
-  background:
-    linear-gradient(90deg, rgba(0,0,0,.76), rgba(0,0,0,.43)),
-    linear-gradient(rgba(0,0,0,.12), rgba(0,0,0,.65)),
-    url('images/market-hero.jpg') center / cover no-repeat;
-}
-.hero-content {
-  width: min(850px, 100%);
-}
-.eyebrow {
-  display: block;
-  color: #e1c66d;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 2.4px;
-  text-transform: uppercase;
-  margin-bottom: 10px;
-}
-h1, h2, h3 {
-  font-family: 'Playfair Display', serif;
-  color: #d4af37;
-  line-height: 1.2;
-}
-.hero h1 {
-  font-size: clamp(36px, 6vw, 62px);
-  margin: 0 0 12px;
-}
-.hero p {
-  max-width: 720px;
-  margin: 0 auto;
-  color: #f2eee5;
-  font-size: clamp(14px, 1.8vw, 18px);
-}
-.region {
-  margin-top: 12px !important;
-  color: #e6d7aa !important;
-  font-size: 11px !important;
-  letter-spacing: 1px;
-}
-.hero-note {
-  margin-top: 9px !important;
-  color: #d0c8b7 !important;
-  font-size: 10px !important;
-}
-.register-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  margin-top: 18px;
-  padding: 8px 23px;
-  border: 1px solid #d4af37;
-  border-radius: 5px;
-  background: #d4af37;
-  color: #090909;
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .4px;
-}
-main {
-  width: min(1080px, 94%);
-  margin: 0 auto 42px;
-}
-.quick-links {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 28px;
-  padding: 13px 10px;
-  border-bottom: 1px solid #302919;
-}
-.quick-links a {
-  color: #e2d3a6;
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.quick-links a:hover {
-  color: #fff0b8;
-}
-.tips {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 22px 0 30px;
-}
-.tip {
-  padding: 14px 15px;
-  border: 1px solid #393120;
-  border-radius: 7px;
-  background: #12110e;
-}
-.tip-number {
-  color: #c5a64c;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-}
-.tip h2 {
-  margin: 5px 0 6px;
-  font-size: 17px;
-}
-.tip p {
-  margin: 0;
-  color: #c7c1b6;
-  font-size: 11px;
-  line-height: 1.5;
-}
-.inventory {
-  scroll-margin-top: 18px;
-}
-.inventory-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 12px;
-  margin: 0 0 12px;
-}
-.inventory-heading h2 {
-  margin: 0;
-  font-size: clamp(25px, 3vw, 34px);
-}
-.inventory-heading p {
-  margin: 3px 0 0;
-  color: #aaa397;
-  font-size: 11px;
-}
-.search-tools {
-  display: grid;
-  grid-template-columns: minmax(180px, 1fr) 170px 145px;
-  gap: 8px;
-  margin: 0 0 12px;
-}
-.search-tools input,
-.search-tools select {
-  width: 100%;
-  min-width: 0;
-  height: 38px;
-  padding: 7px 10px;
-  border: 1px solid #4a402b;
-  border-radius: 5px;
-  background: #111;
-  color: #f4f1e8;
-  font: inherit;
-  font-size: 11px;
-}
-.search-tools input::placeholder {
-  color: #938b7c;
-}
-.inventory-status {
-  min-height: 18px;
-  margin: 0 0 8px;
-  color: #aaa397;
-  font-size: 10px;
-}
-.property-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.property-row {
-  display: grid;
-  grid-template-columns: 142px minmax(0, 1fr) 76px;
-  align-items: center;
-  gap: 13px;
-  min-height: 116px;
-  padding: 9px;
-  border: 1px solid #393120;
-  border-radius: 7px;
-  background: #12110e;
-}
-.property-photo {
-  display: block;
-  width: 142px;
-  height: 96px;
-  object-fit: cover;
-  border-radius: 4px;
-  background: #090909;
-}
-.property-info {
-  min-width: 0;
-}
-.property-title {
-  margin: 0 0 3px;
-  color: #e1c66d;
-  font-family: 'Playfair Display', serif;
-  font-size: 17px;
-  line-height: 1.2;
-}
-.property-meta {
-  margin: 0 0 4px;
-  color: #d1c6ad;
-  font-size: 10px;
-}
-.property-description {
-  margin: 0;
-  color: #c7c1b6;
-  font-size: 11px;
-  line-height: 1.4;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.advisor-brand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-width: 0;
-}
-.advisor-logo {
-  width: 48px;
-  height: 42px;
-  object-fit: contain;
-  border: 1px solid #51472e;
-  border-radius: 4px;
-  background: #090909;
-  padding: 3px;
-}
-.advisor-name {
-  max-width: 76px;
-  color: #aaa397;
-  font-size: 8px;
-  line-height: 1.2;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-.info-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 31px;
-  padding: 5px 9px;
-  border: 1px solid #b9973b;
-  border-radius: 4px;
-  background: #d4af37;
-  color: #090909;
-  font-size: 10px;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.info-link:hover {
-  background: #ecd47d;
-}
-.no-link {
-  color: #898274;
-  font-size: 9px;
-  text-align: center;
-}
-.empty {
-  padding: 20px 10px;
-  border: 1px solid #393120;
-  border-radius: 6px;
-  color: #c7c1b6;
-  font-size: 12px;
-  text-align: center;
-}
-footer {
-  padding: 18px 12px;
-  background: #000;
-  color: #888;
-  font-size: 10px;
-  text-align: center;
-}
-@media (max-width: 680px) {
-  main {
-    width: 95%;
-  }
-  .hero {
-    min-height: 310px;
-    padding: 38px 5%;
-  }
-  .hero h1 {
-    font-size: 39px;
-  }
-  .quick-links {
-    gap: 22px;
-    padding: 11px 8px;
-  }
-  .tips {
-    gap: 7px;
-    margin: 15px 0 22px;
-  }
-  .tip {
-    padding: 10px 8px;
-  }
-  .tip h2 {
-    font-size: 14px;
-  }
-  .tip p {
-    font-size: 9px;
-  }
-  .tip-number {
-    font-size: 8px;
-    letter-spacing: .8px;
-  }
-  .inventory-heading h2 {
-    font-size: 25px;
-  }
-  .search-tools {
-    grid-template-columns: minmax(0, 1fr) 112px;
-  }
-  .search-tools input {
-    grid-column: 1 / -1;
-  }
-  .property-row {
-    grid-template-columns: 88px minmax(0, 1fr) 62px;
-    gap: 8px;
-    min-height: 94px;
-    padding: 7px;
-  }
-  .property-photo {
-    width: 88px;
-    height: 78px;
-  }
-  .property-title {
-    font-size: 13px;
-  }
-  .property-meta {
-    font-size: 9px;
-  }
-  .property-description {
-    font-size: 9px;
-    -webkit-line-clamp: 2;
-  }
-  .advisor-logo {
-    width: 38px;
-    height: 32px;
-  }
-  .advisor-name {
-    max-width: 62px;
-    font-size: 7px;
-  }
-  .info-link {
-    min-height: 28px;
-    padding: 4px 6px;
-    font-size: 9px;
-  }
-}
-@media (max-width: 360px) {
-  .hero h1 {
-    font-size: 34px;
-  }
-  .tips {
-    gap: 5px;
-  }
-  .tip {
-    padding: 8px 6px;
-  }
-  .tip h2 {
-    font-size: 12px;
-  }
-  .tip p {
-    font-size: 8px;
-  }
-  .property-row {
-    grid-template-columns: 76px minmax(0, 1fr) 56px;
-    gap: 6px;
-  }
-  .property-photo {
-    width: 76px;
-    height: 72px;
-  }
-  .property-title {
-    font-size: 12px;
-  }
+@media(max-width:360px){
+ .card{grid-template-columns:76px minmax(0,1fr) 59px;gap:6px}
+ .photo{width:76px}
+ .info h3{font-size:12px}
+ .description{font-size:8px}
 }
 </style>
 </head>
 <body>
-<section class="hero">
-  <div class="hero-content">
-    <span class="eyebrow">Barrio Digital presenta</span>
-    <h1>Market Inmobiliario</h1>
-    <p>Explora propiedades, compara oportunidades y encuentra opciones para vivir o invertir en la región.</p>
-    <p class="region">RIVIERA NAYARIT · BAHÍA DE BANDERAS · PUERTO VALLARTA</p>
-    <a class="register-link" href="compradores.html">REGÍSTRATE</a>
-    <p class="hero-note">Registro voluntario para búsquedas más específicas.</p>
-  </div>
-</section>
-<section class="search-tools" role="search" aria-label="Buscar propiedades">
-  <input id="property-search" type="search" placeholder="Buscar por nombre, zona, ciudad o palabra..." aria-label="Buscar propiedades">
-  <select id="property-type" aria-label="Tipo de propiedad">
-    <option value="">Todos los tipos</option>
-    <option>Casa</option>
-    <option>Departamento</option>
-    <option>Terreno</option>
-    <option>Local comercial</option>
-    <option>Bodega</option>
-    <option>Desarrollo / preventa</option>
-  </select>
-  <select id="property-operation" aria-label="Operación">
-    <option value="">Venta y renta</option>
-    <option value="sale">Venta</option>
-    <option value="rent">Renta</option>
-  </select>
-</section>
+<section class="hero" role="img" aria-label="Fotografía principal de Market Inmobiliario"></section>
 <main>
-  <nav class="quick-links" aria-label="Accesos">
-    <a href="asesor.html">Asesor</a>
-    <a href="propietario.html">Propietario</a>
-  </nav>
-
-  <section class="tips" aria-label="Consejos inmobiliarios">
-    <article class="tip">
-      <span class="tip-number">01 · DEFINE</span>
-      <h2>Ten claro tu objetivo</h2>
-      <p>Identifica si buscas vivienda, inversión, tierra o un espacio para tu negocio.</p>
-    </article>
-    <article class="tip">
-      <span class="tip-number">02 · COMPARA</span>
-      <h2>Revisa el entorno</h2>
-      <p>Considera ubicación, accesos, servicios y crecimiento de la zona.</p>
-    </article>
-    <article class="tip">
-      <span class="tip-number">03 · VERIFICA</span>
-      <h2>Decide con información</h2>
-      <p>Revisa documentos y condiciones del inmueble con apoyo profesional.</p>
-    </article>
-  </section>
-
-  <section class="inventory" id="inventario">
-    <div class="inventory-heading">
-      <div>
-        <h2>Todo el inventario</h2>
-        <p>Propiedades publicadas por los asesores de Market.</p>
-      </div>
-    </div>
-    <p class="inventory-status" id="inventory-status" role="status" aria-live="polite">Cargando propiedades publicadas…</p>
-    <div class="property-list" id="property-list"></div>
-  </section>
+<section class="promo">
+ <div><h1>Recibe promociones</h1><p>Déjanos tus datos básicos y recibe información de nuevas oportunidades.</p></div>
+ <a class="cta" href="registro-interesados.html">QUIERO RECIBIR</a>
+</section>
+<section>
+ <div class="heading"><h2>Propiedades recién publicadas</h2><p>Inventario disponible en Market Inmobiliario.</p></div>
+ <div class="tools" role="search">
+  <input id="q" type="search" placeholder="Buscar por nombre, zona, ciudad o palabra" aria-label="Buscar propiedades">
+  <select id="kind" aria-label="Tipo de propiedad"><option value="">Todos los tipos</option><option>Casa</option><option>Departamento</option><option>Terreno</option><option>Local comercial</option><option>Bodega</option></select>
+  <select id="op" aria-label="Operación"><option value="">Venta y renta</option><option value="sale">Venta</option><option value="rent">Renta</option></select>
+ </div>
+ <p class="status" id="status" aria-live="polite">Consultando publicaciones…</p>
+ <div class="list" id="list"></div>
+</section>
 </main>
 <footer>© Barrio Digital · Market Inmobiliario</footer>
 <script>
-(() => {
-  const root = document.getElementById("property-list");
-  const search = document.getElementById("property-search");
-  const type = document.getElementById("property-type");
-  const operation = document.getElementById("property-operation");
-  const status = document.getElementById("inventory-status");
-  let properties = [];
-  let lastSuccess = 0;
-  let loading = false;
-
-  function normalize(value) {
-    return String(value ?? "")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase();
-  }
-
-  function safeUrl(value) {
-    if (!value) return "";
-    try {
-      const url = new URL(String(value), location.href);
-      return ["http:", "https:"].includes(url.protocol) ? url.href : "";
-    } catch {
-      return "";
-    }
-  }
-
-  function propertyPrice(item) {
-    const raw = item.price_amount ?? item.precio ?? item.price;
-    if (raw === null || raw === undefined || raw === "") return "";
-    const number = Number(raw);
-    if (!Number.isFinite(number)) return String(raw);
-    return new Intl.NumberFormat("es-MX", {
-      style: "currency",
-      currency: item.currency || item.moneda || "MXN",
-      maximumFractionDigits: 0
-    }).format(number);
-  }
-
-  function propertyLocation(item) {
-    return [
-      item.zone || item.zona,
-      item.city || item.ciudad,
-      item.state || item.estado
-    ].filter(Boolean).join(", ");
-  }
-
-  function matchesOperation(item) {
-    if (!operation.value) return true;
-    const value = normalize(item.operation || item.operacion);
-    if (operation.value === "sale") {
-      return /(sale|venta|vender|compra)/.test(value);
-    }
-    return /(rent|renta|rentar)/.test(value);
-  }
-
-  function render() {
-    root.replaceChildren();
-    const term = normalize(search.value);
-    const filtered = properties.filter(item => {
-      const searchable = [
-        item.title,
-        item.description,
-        item.property_type,
-        item.operation,
-        item.zone,
-        item.city,
-        item.state,
-        item.advisor_name,
-        ...(Array.isArray(item.features) ? item.features : [])
-      ].join(" ");
-      const typeMatches = !type.value || normalize(item.property_type) === normalize(type.value);
-      return (!term || normalize(searchable).includes(term)) &&
-        typeMatches &&
-        matchesOperation(item);
-    });
-
-    status.textContent = filtered.length + (filtered.length === 1 ? " propiedad visible" : " propiedades visibles") +
-      (properties.length ? " de " + properties.length + " publicadas." : ".");
-
-    if (!filtered.length) {
-      const empty = document.createElement("p");
-      empty.className = "empty";
-      empty.textContent = properties.length
-        ? "No encontramos propiedades con esa búsqueda. Prueba con otra palabra o filtro."
-        : "Aún no hay propiedades publicadas.";
-      root.append(empty);
-      return;
-    }
-
-    for (const item of filtered) {
-      const row = document.createElement("article");
-      row.className = "property-row";
-
-      const photo = document.createElement("img");
-      photo.className = "property-photo";
-      photo.alt = item.title || "Fotografía de propiedad";
-      photo.loading = "lazy";
-      const images = Array.isArray(item.image_paths) ? item.image_paths : [];
-      const photoUrl = safeUrl(images[0] || item.image || item.foto);
-      if (photoUrl) {
-        photo.src = photoUrl;
-      } else {
-        photo.style.visibility = "hidden";
-      }
-
-      const info = document.createElement("div");
-      info.className = "property-info";
-
-      const title = document.createElement("h3");
-      title.className = "property-title";
-      title.textContent = item.title || "Propiedad";
-
-      const meta = document.createElement("p");
-      meta.className = "property-meta";
-      meta.textContent = [
-        propertyPrice(item),
-        item.property_type,
-        propertyLocation(item)
-      ].filter(Boolean).join(" · ");
-
-      const description = document.createElement("p");
-      description.className = "property-description";
-      description.textContent = item.description || "";
-
-      info.append(title, meta, description);
-
-      const brand = document.createElement("div");
-      brand.className = "advisor-brand";
-      const logoUrl = safeUrl(item.advisor_logo);
-      if (logoUrl) {
-        const logo = document.createElement("img");
-        logo.className = "advisor-logo";
-        logo.src = logoUrl;
-        logo.alt = "Logotipo del asesor";
-        logo.loading = "lazy";
-        brand.append(logo);
-      }
-      if (item.advisor_name) {
-        const advisorName = document.createElement("span");
-        advisorName.className = "advisor-name";
-        advisorName.textContent = item.advisor_name;
-        brand.append(advisorName);
-      }
-
-      const linkUrl = safeUrl(item.source_url);
-      if (linkUrl) {
-        const link = document.createElement("a");
-        link.className = "info-link";
-        link.href = linkUrl;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Información";
-        brand.append(link);
-      } else {
-        const noLink = document.createElement("span");
-        noLink.className = "no-link";
-        noLink.textContent = "Enlace pendiente";
-        brand.append(noLink);
-      }
-
-      row.append(photo, info, brand);
-      root.append(row);
-    }
-  }
-
-  async function loadInventory() {
-    if (loading) return;
-    loading = true;
-    status.textContent = "Actualizando inventario…";
-    try {
-      const response = await fetch(
-        "https://yzpcvzmunxhykgbjncml.supabase.co/functions/v1/market-public-catalog",
-        { cache: "no-store" }
-      );
-      if (!response.ok) throw new Error("No fue posible consultar el inventario.");
-      const catalog = await response.json();
-      const records = Array.isArray(catalog.items) ? catalog.items : [];
-      // market-public-catalog ya entrega exclusivamente propiedades publicadas.
-      // No filtrar por status: ese campo no forma parte de la respuesta del RPC.
-      properties = records;
-      lastSuccess = Date.now();
-      render();
-    } catch (error) {
-      status.textContent = properties.length
-        ? "No se pudo actualizar. Se conserva el último inventario cargado."
-        : "No fue posible cargar el inventario en este momento.";
-      if (!properties.length) {
-        const empty = document.createElement("p");
-        empty.className = "empty";
-        empty.textContent = "No fue posible consultar las propiedades. Intenta nuevamente más tarde.";
-        root.replaceChildren(empty);
-      }
-    } finally {
-      loading = false;
-    }
-  }
-
-  [search, type, operation].forEach(element => {
-    element.addEventListener(element === search ? "input" : "change", render);
+(()=>{
+ const root=document.getElementById("list"),status=document.getElementById("status"),q=document.getElementById("q"),kind=document.getElementById("kind"),op=document.getElementById("op");
+ const demo=[
+  {title:"Casa muestra · Jardines",property_type:"Casa",operation:"Venta",price_amount:2850000,currency:"MXN",city:"Puerto Vallarta",state:"Jalisco",description:"Ejemplo visual de ficha. La descripción real será la que proporcione quien publique la propiedad.",image_paths:["https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80"],advisor_logo:"images/logo-barrio-digital.png",advisor_name:"Asesor de muestra",source_url:"",sample:true},
+  {title:"Departamento muestra · Marina",property_type:"Departamento",operation:"Renta",price_amount:18500,currency:"MXN",city:"Puerto Vallarta",state:"Jalisco",description:"Ficha de demostración para revisar la distribución horizontal: fotografía, descripción y un solo logotipo sobre el botón.",image_paths:["https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80"],advisor_logo:"images/logo-barrio-digital.png",advisor_name:"Asesor de muestra",source_url:"",sample:true},
+  {title:"Terreno muestra · Riviera",property_type:"Terreno",operation:"Venta",price_amount:1250000,currency:"MXN",city:"Bahía de Banderas",state:"Nayarit",description:"Tercera ficha de ejemplo. Se sustituirá visualmente cuando existan publicaciones reales disponibles.",image_paths:["https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80"],advisor_logo:"images/logo-barrio-digital.png",advisor_name:"Asesor de muestra",source_url:"",sample:true}
+ ];
+ let properties=[],loading=false,lastSuccess=0;
+ const norm=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ const safeUrl=v=>{try{const u=new URL(String(v),location.href);return ["http:","https:"].includes(u.protocol)?u.href:""}catch{return ""}};
+ const price=x=>{const v=x.price_amount??x.precio??x.price;if(v===null||v===undefined||v==="")return "";const n=Number(v);return Number.isFinite(n)?new Intl.NumberFormat("es-MX",{style:"currency",currency:x.currency||x.moneda||"MXN",maximumFractionDigits:0}).format(n):String(v)};
+ const locationText=x=>[x.zone||x.zona,x.city||x.ciudad,x.state||x.estado].filter(Boolean).join(", ");
+ function render(){
+  root.replaceChildren();
+  const term=norm(q.value);
+  const rows=properties.filter(x=>{
+   const hay=norm([x.title,x.description,x.property_type,x.operation,x.zone,x.city,x.state,x.advisor_name].join(" "));
+   const t=!kind.value||norm(x.property_type)===norm(kind.value),o=!op.value||((op.value==="sale")?/(sale|venta)/.test(norm(x.operation)):/(rent|renta)/.test(norm(x.operation)));
+   return (!term||hay.includes(term))&&t&&o;
   });
-
-  loadInventory();
-  window.setInterval(() => {
-    if (document.visibilityState === "visible") loadInventory();
-  }, 60000);
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && Date.now() - lastSuccess > 60000) {
-      loadInventory();
-    }
-  });
+  status.textContent=rows.length+" propiedades mostradas"+(properties.length?" de "+properties.length+".":".");
+  if(!rows.length){const e=document.createElement("p");e.className="empty";e.textContent="No hay resultados con esos filtros.";root.append(e);return}
+  for(const x of rows){
+   const card=document.createElement("article");card.className="card";
+   const photo=document.createElement("img");photo.className="photo";photo.alt=x.title||"Fotografía de propiedad";photo.loading="lazy";
+   const imgs=Array.isArray(x.image_paths)?x.image_paths:[];const image=safeUrl(imgs[0]||x.image||x.foto);if(image)photo.src=image;else photo.style.visibility="hidden";
+   const info=document.createElement("div");info.className="info";
+   const title=document.createElement("h3");title.textContent=x.title||"Propiedad";
+   const meta=document.createElement("p");meta.className="meta";meta.textContent=[price(x),x.property_type||x.tipo,x.operation||x.operacion,locationText(x)].filter(Boolean).join(" · ");
+   const desc=document.createElement("p");desc.className="description";desc.textContent=x.description||x.descripcion||"";
+   info.append(title,meta,desc);
+   const action=document.createElement("div");action.className="action";
+   const logoUrl=safeUrl(x.advisor_logo||x.logo_asesor);
+   if(logoUrl){const logo=document.createElement("img");logo.className="logo";logo.src=logoUrl;logo.alt="Logotipo del asesor";logo.loading="lazy";action.append(logo)}
+   const advisor=document.createElement("span");advisor.className="advisor";advisor.textContent=x.advisor_name||x.asesor||" ";action.append(advisor);
+   if(x.sample){const sample=document.createElement("span");sample.className="demo";sample.textContent="EJEMPLO";action.append(sample)}
+   else {const href=safeUrl(x.source_url||x.enlace);if(href){const a=document.createElement("a");a.className="view";a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="VER PROPIEDAD";action.append(a)}}
+   card.append(photo,info,action);root.append(card);
+  }
+ }
+ async function load(){
+  if(loading)return;loading=true;
+  try{
+   const r=await fetch("https://yzpcvzmunxhykgbjncml.supabase.co/functions/v1/market-public-catalog",{cache:"no-store"});
+   if(!r.ok)throw Error("catalog unavailable");
+   const data=await r.json();
+   const records=Array.isArray(data.items)?data.items:[];
+   properties=records.length?records:demo;
+   lastSuccess=Date.now();render();
+   if(!records.length)status.textContent="Vista de demostración: las tres fichas están marcadas como EJEMPLO.";
+  }catch(e){
+   if(!properties.length)properties=demo;
+   render();status.textContent="Vista de demostración. No se pudo actualizar el inventario publicado.";
+  }finally{loading=false}
+ }
+ [q,kind,op].forEach(el=>el.addEventListener(el===q?"input":"change",render));
+ load();setInterval(()=>{if(document.visibilityState==="visible")load()},60000);
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-lastSuccess>60000)load()});
 })();
 </script>
 <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
-  });
-}
+if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}
 </script>
 <script src="./market-analytics.js" defer></script>
 </body>

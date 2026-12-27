@@ -60,34 +60,74 @@ footer{padding:20px;color:#888;text-align:center;font-size:10px}
  const form=document.getElementById("interestForm"),status=document.getElementById("status");
  const emailButton=document.getElementById("emailButton"),whatsappButton=document.getElementById("whatsappButton");
  const endpoint="https://yzpcvzmunxhykgbjncml.supabase.co/functions/v1/market-interest-submit";
+ const pushEndpoint="https://yzpcvzmunxhykgbjncml.supabase.co/functions/v1/market-push";
  const whatsapp="523113392436";
  const key="sb_publishable_MIZuV3tMQUe0q24U4WFZVQ_TY04S3It";
- function values(){return Object.fromEntries(new FormData(form).entries())}
- function valid(){if(!form.reportValidity())return false;return true}
+ const consent=document.getElementById("notifications_consent");
+ function values(){const d=Object.fromEntries(new FormData(form).entries());d.notifications_consent=consent.checked;return d}
+ function valid(){return form.reportValidity()}
  function message(d){return [
   "Solicitud desde Marketing Inmobiliario","",
   "Nombre: "+d.full_name,"Perfil: "+d.profile,
   "Correo: "+(d.email||"No proporcionado"),
   "Teléfono: "+(d.phone||"No proporcionado"),
-  "Presupuesto o valor de la propiedad: "+(d.budget||"No indicado"),\n  "Notificaciones de nuevas propiedades: "+(d.notifications_consent?"Sí":"No"),
-  "Forma de pago/crédito: "+(d.credit||"No indicado")
+  "Presupuesto o valor de la propiedad: "+(d.budget||"No indicado"),
+  "Forma de pago/crédito: "+(d.credit||"No indicado"),
+  "Notificaciones: "+(d.notifications_consent?"Sí":"No")
  ].join("\n")}
+ async function save(d){
+  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":key},body:JSON.stringify(d)});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.ok)throw new Error(result.error||"No se pudieron guardar tus respuestas.");
+  return result;
+ }
+ async function subscribe(requestId){
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))throw new Error("Este navegador no admite notificaciones push. Puedes continuar sin ellas.");
+  const permission=await Notification.requestPermission();
+  if(permission!=="granted")throw new Error("No se concedió permiso para mostrar notificaciones. Puedes activarlas después desde Notificaciones.");
+  const registration=await navigator.serviceWorker.register("./service-worker.js");
+  const ready=await navigator.serviceWorker.ready;
+  const keyResponse=await fetch(pushEndpoint,{headers:{"apikey":key}});
+  if(!keyResponse.ok)throw new Error("No se pudo obtener la configuración de notificaciones.");
+  const publicKey=(await keyResponse.json()).publicKey;
+  const raw=atob(publicKey.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-publicKey.length%4)%4));
+  const applicationServerKey=Uint8Array.from(raw,c=>c.charCodeAt(0));
+  let sub=await ready.pushManager.getSubscription();
+  if(!sub)sub=await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
+  const saved=await fetch(pushEndpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":key},body:JSON.stringify({action:"subscribe",interest_submission_id:requestId,subscription:sub.toJSON()})});
+  const result=await saved.json().catch(()=>({}));
+  if(!saved.ok||!result.ok)throw new Error(result.error||"No se pudo registrar este dispositivo.");
+  localStorage.setItem("market_push_endpoint",sub.endpoint);
+  return result.testSent===true;
+ }
+ async function finishNotifications(d,result){
+  if(!d.notifications_consent)return "No solicitaste notificaciones.";
+  try{
+   const test=await subscribe(result.request_id);
+   return test?"Notificaciones activadas. Se envió una alerta de prueba.":"Dispositivo registrado; el envío de prueba no quedó confirmado.";
+  }catch(e){return "Registro guardado. Notificaciones pendientes: "+e.message;}
+ }
  emailButton.addEventListener("click",async()=>{
   if(!valid())return;
-  const d=values();d.notifications_consent=document.getElementById("notifications_consent").checked;emailButton.disabled=true;emailButton.textContent="ENVIANDO…";status.textContent="Enviando tus respuestas directamente…";
+  const d=values();emailButton.disabled=true;emailButton.textContent="ENVIANDO…";status.textContent="Guardando respuestas…";
   try{
-   const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":key},body:JSON.stringify(d)});
-   const result=await response.json().catch(()=>({}));
-   if(!response.ok||!result.ok)throw new Error(result.error||"No se pudo enviar. Inténtalo nuevamente.");
-   if(result.email_sent){status.textContent="¡Listo! Tus respuestas se enviaron directamente por correo a Marketing Inmobiliario."}
-   else{status.textContent=result.message||"Tus respuestas quedaron guardadas, pero el correo no se pudo enviar."}
+   const result=await save(d);
+   const pushMessage=await finishNotifications(d,result);
+   status.textContent=(result.email_sent?"Correo enviado correctamente. ":"Registro guardado; correo no confirmado. ")+pushMessage;
   }catch(e){status.textContent=e.message||"No se pudo completar el envío."}
   finally{emailButton.disabled=false;emailButton.textContent="ENVIAR POR CORREO"}
  });
- whatsappButton.addEventListener("click",()=>{
+ whatsappButton.addEventListener("click",async()=>{
   if(!valid())return;
-  const d=values();d.notifications_consent=document.getElementById("notifications_consent").checked;const url="https://wa.me/"+whatsapp+"?text="+encodeURIComponent(message(d));
-  window.open(url,"_blank","noopener,noreferrer");
+  const d=values();whatsappButton.disabled=true;status.textContent="Guardando registro y preparando WhatsApp…";
+  try{
+   const result=await save(d);
+   const pushMessage=await finishNotifications(d,result);
+   status.textContent=pushMessage;
+   const url="https://wa.me/"+whatsapp+"?text="+encodeURIComponent(message(d)+"\nFolio: "+result.request_id);
+   window.location.href=url;
+  }catch(e){status.textContent=e.message||"No se pudo preparar WhatsApp."}
+  finally{whatsappButton.disabled=false}
  });
 })();
 </script>

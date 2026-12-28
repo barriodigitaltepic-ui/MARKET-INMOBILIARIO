@@ -62,14 +62,44 @@ footer{padding:18px 12px;background:#000;color:#888;font-size:10px;text-align:ce
  .info h3{font-size:12px}
  .description{font-size:8px}
 }
+
+#entryGate{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#080808,#17130b);display:grid;place-items:center;padding:22px;overflow:auto}
+#entryGate[hidden]{display:none}
+.entry-card{width:min(560px,100%);padding:clamp(24px,5vw,42px);background:#111;border:1px solid #5a4820;border-radius:16px;box-shadow:0 24px 70px #000b}
+.entry-card h2{margin:0 0 8px;text-align:center;color:#d4af37;font:600 clamp(27px,5vw,40px 'Playfair Display',serif)}
+.entry-card p{text-align:center;color:#cfc7b7;margin:0 0 22px;font-size:13px}
+.entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.entry-field{display:flex;flex-direction:column;gap:6px}
+.entry-field.full{grid-column:1/-1}
+.entry-field label{font-size:12px;color:#e5d8b5}
+.entry-field input,.entry-field select{width:100%;min-height:42px;padding:11px;border:1px solid #554729;border-radius:7px;background:#080808;color:#fff;font:inherit}
+.entry-submit{width:100%;margin-top:20px;border:0;border-radius:5px;background:#d4af37;color:#080808;padding:14px;font-weight:800;cursor:pointer}
+.entry-close{display:block;margin:12px auto 0;border:0;background:transparent;color:#cfc7b7;font:inherit;font-size:12px;cursor:pointer}
+@media(max-width:560px){.entry-grid{grid-template-columns:1fr}.entry-field.full{grid-column:auto}}
 </style>
 </head>
 <body>
+<section id="entryGate" hidden aria-label="Registro inicial de Market">
+<form class="entry-card" id="entryForm">
+<h2>Bienvenido a Market</h2>
+<p>Comencemos con tus datos para adaptar tu búsqueda.</p>
+<div class="entry-grid">
+<div class="entry-field full"><label for="entryName">Nombre y apellidos *</label><input id="entryName" name="name" autocomplete="name" required maxlength="160"></div>
+<div class="entry-field"><label for="entryPhone">Teléfono / WhatsApp *</label><input id="entryPhone" name="phone" type="tel" autocomplete="tel" required maxlength="40"></div>
+<div class="entry-field"><label for="entryEmail">Correo electrónico *</label><input id="entryEmail" name="email" type="email" autocomplete="email" required maxlength="254"></div>
+<div class="entry-field"><label for="entryBudget">Presupuesto aproximado</label><input id="entryBudget" name="budget" placeholder="Ej. $2,000,000"></div>
+<div class="entry-field"><label for="entryCredit">Tipo de crédito</label><select id="entryCredit" name="credit"><option value="">Por definir / No aplica</option><option>Infonavit</option><option>Fovissste</option><option>Crédito bancario</option><option>Cofinavit</option><option>Recursos propios</option><option>Otro</option></select></div>
+<div class="entry-field full"><label for="entryUrgency">¿Qué tanta urgencia tienes para comprar? *</label><select id="entryUrgency" name="urgency" required><option value="">Selecciona</option><option>Inmediata</option><option>En los próximos 30 días</option><option>En 1 a 3 meses</option><option>En 3 a 6 meses</option><option>Estoy explorando opciones</option></select></div>
+</div>
+<button class="entry-submit" type="submit">ENTRAR A MARKET</button>
+<button class="entry-close" id="closeEntryGate" type="button">Ahora no</button>
+</form></section>
+
 <section class="hero" aria-label="Portada de Marketing Inmobiliario"><img src="images/market-hero.jpg" alt="Portada de Marketing Inmobiliario"></section>
 <main>
 <section class="promo">
  <div><h1>Regístrate como comprador</h1><p>Registra tus datos básicos para conocer las propiedades disponibles en Market.</p></div>
- <a class="cta" href="compradores.html">REGISTRARME COMO COMPRADOR</a>
+ <a class="cta" href="#registro" id="openEntryGate">REGÍSTRATE</a>
 </section>
 <section>
  <div class="heading"><h2>Propiedades recién publicadas</h2><p>Inventario disponible en Marketing Inmobiliario.</p></div>
@@ -147,5 +177,28 @@ footer{padding:18px 12px;background:#000;color:#888;font-size:10px;text-align:ce
 if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}
 </script>
 <script src="./market-analytics.js" defer></script>
+
+<script>
+(()=>{
+ const KEY="market_buyer_session_v1";
+ const gate=document.getElementById("entryGate");
+ const form=document.getElementById("entryForm");
+ const open=document.getElementById("openEntryGate");
+ const close=document.getElementById("closeEntryGate");
+ const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch{return null}};
+ const show=()=>{gate.hidden=false;document.getElementById("entryName").focus()};
+ if(!read()?.phone)show();
+ open?.addEventListener("click",event=>{event.preventDefault();show()});
+ close?.addEventListener("click",()=>{gate.hidden=true});
+ form.addEventListener("submit",event=>{
+  event.preventDefault();
+  const data=Object.fromEntries(new FormData(form).entries());
+  data.created_at=new Date().toISOString();
+  data.device_session=true;
+  try{localStorage.setItem(KEY,JSON.stringify(data));gate.hidden=true;}
+  catch{alert("No se pudieron guardar los datos en este dispositivo.");}
+ });
+})();
+</script>
 </body>
 </html>
